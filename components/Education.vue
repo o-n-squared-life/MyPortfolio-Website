@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import type { TimelineItem } from "./Timeline.vue";
 
-type LocaleType = "en" | "id";
-
-const currentLocale: LocaleType = "en";
-
 const { data: rawEducation } = await useAsyncData<any[]>(
   "education",
   async () => {
@@ -21,7 +17,7 @@ const items = computed<TimelineItem[]>(() => {
     role: edu.degree,
     location: edu.location,
     period: { start: edu.start_date, end: edu.end_date },
-    description: edu[`content_${currentLocale}`] ?? edu.content_en ?? "",
+    description: edu.content_en ?? "",
   }));
 });
 </script>

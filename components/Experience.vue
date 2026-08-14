@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import type { TimelineItem } from "./Timeline.vue";
 
-type LocaleType = "en" | "id";
-
-const currentLocale: LocaleType = "en";
-
 const { data: rawExperiences } = await useAsyncData<any[]>(
   "experiences",
   async () => {
@@ -29,7 +25,7 @@ const items = computed<TimelineItem[]>(() => {
     role: exp.position,
     badge: exp.type ? typeLabel[exp.type] ?? exp.type : undefined,
     period: { start: exp.start_date, end: exp.end_date },
-    description: exp[`content_${currentLocale}`] ?? exp.content_en ?? "",
+    description: exp.content_en ?? "",
     technologies: exp.technologies || [],
   }));
 });

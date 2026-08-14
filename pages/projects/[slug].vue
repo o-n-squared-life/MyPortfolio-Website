@@ -23,7 +23,6 @@ interface ProjectRecord {
   technos: string[];
   type: string[];
   content_en?: string | null;
-  content_id?: string | null;
 }
 
 const route = useRoute();

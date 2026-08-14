@@ -8,39 +8,18 @@ export const technoTypes = [
     'CMS'
 ] as const;
 
-const technoTypesLabels: Record<TechnoType, Record<string, string>> = {
-    language: {
-        en: 'Language',
-        id: 'Bahasa'
-    },
-    framework: {
-        en: 'Framework',
-        id: 'Kerangka kerja'
-    },
-    library: {
-        en: 'Library',
-        id: 'Pustaka'
-    },
-    database: {
-        en: 'Database',
-        id: 'Basis data'
-    },
-    'development-tool': {
-        en: 'Development Tool',
-        id: 'Alat pengembangan'
-    },
-    devops: {
-        en: 'DevOps',
-        id: 'DevOps'
-    },
-    'CMS': {
-        en: 'CMS',
-        id: 'CMS'
-    },
+const technoTypesLabels: Record<TechnoType, string> = {
+    language: 'Language',
+    framework: 'Framework',
+    library: 'Library',
+    database: 'Database',
+    'development-tool': 'Development Tool',
+    devops: 'DevOps',
+    CMS: 'CMS',
 };
 
 export function getTechnoTypeLabel(type: TechnoType) {
-    return technoTypesLabels[type]['en'];
+    return technoTypesLabels[type];
 }
 
 type TechnoType = (typeof technoTypes)[number];
@@ -62,51 +41,28 @@ export const projectTypes = [
     'desktop',
 ] as const;
 
-const projectTypesLabels: Record<ProjectType, Record<string, string>> = {
-    featured: {
-        en: 'Featured',
-        id: 'Featured'
-    },
-    game: {
-        en: 'Game',
-        id: 'Game'
-    },
-    web: {
-        en: 'Web',
-        id: 'Web'
-    },
-    scripting: {
-        en: 'Scripting',
-        id: 'Script'
-    },
-    desktop: {
-        en: 'Desktop',
-        id: 'Desktop'
-    },
+const projectTypesLabels: Record<ProjectType, string> = {
+    featured: 'Featured',
+    game: 'Game',
+    web: 'Web',
+    scripting: 'Script',
+    desktop: 'Desktop',
 };
 
 export function getProjectTypeLabel(type: ProjectType) {
-    return projectTypesLabels[type]['en'];
+    return projectTypesLabels[type];
 }
 
 type ProjectType = (typeof projectTypes)[number];
 
-type Locale = 'en' | 'id';
-
 type Project = {
     name: string;
-    description: Record<Locale, string>;
+    description: string;
     date: string;
     type: ProjectType[];
     technos: string[];
     link: string;
     repo_link: string;
-};
-
-type Hobby = {
-    title: Record<Locale, string>;
-    icon: string;
-    emoji: string;
 };
 
 export type Experience = {
@@ -118,12 +74,8 @@ export type Experience = {
         end: string;
     };
     type: 'apprenticeship' | 'internship' | 'job';
-    description: {
-        en: string[];
-        id: string[];
-        [key: string]: string[]; // Add index signature
-    };
+    description: string[];
     technologies: string[];
 };
 
-export type { Hobby, Locale, Project, ProjectType, Techno, TechnoType };
+export type { Project, ProjectType, Techno, TechnoType };

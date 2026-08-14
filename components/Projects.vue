@@ -14,12 +14,7 @@ interface ContentProject {
   type: string[];
   image?: string;
   imageExt?: string;
-  content?: {
-    en?: string;
-    id?: string;
-    fr?: string;
-    [key: string]: string | undefined;
-  };
+  content_en?: string | null;
 }
 
 const currentFilter = ref<ProjectType>("featured");
@@ -31,14 +26,8 @@ const selectedTechFilters = ref<string[]>([]);
 const { data: allProjects } = await useAsyncData<ContentProject[]>(
   "projects",
   async () => {
-    const items = await $fetch<any[]>("/api/projects");
-    return items.map(project => ({
-      ...project,
-      content: {
-        en: project.content_en || '',
-        id: project.content_id || ''
-      }
-    })) as ContentProject[];
+    const items = await $fetch<ContentProject[]>("/api/projects");
+    return items;
   }
 );
 

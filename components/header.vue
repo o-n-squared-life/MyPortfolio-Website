@@ -51,7 +51,7 @@ const socials = [
           class="inline-flex items-center gap-1.5 font-mono text-xs text-sand-500 dark:text-sand-400"
         >
           <IconMapPinFilled class="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          Bandung, Indonesia
+          Batam Island, Indonesian
         </p>
       </div>
 

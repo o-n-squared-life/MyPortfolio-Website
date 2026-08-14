@@ -17,11 +17,7 @@ interface ContentProject {
   technos: string[];
   type: string[];
   image?: string;
-  content?: {
-    en?: string;
-    id?: string;
-    [key: string]: string | undefined;
-  };
+  content_en?: string | null;
 }
 
 const props = defineProps<{ project: ContentProject; index?: number }>();
@@ -33,7 +29,7 @@ const hasLive = computed(
   () => !!props.project.link && props.project.link.trim() !== '' && props.project.link !== '#'
 );
 
-const blurb = computed(() => props.project.content?.en?.trim() || '');
+const blurb = computed(() => props.project.content_en?.trim() || '');
 
 // Primary project category label (skips the internal "featured" tag).
 const category = computed(() => {
