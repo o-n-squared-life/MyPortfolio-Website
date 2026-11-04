@@ -31,3 +31,5 @@ logs
 graphify-out
 .agent
 .claude
+.vercel
+.env*
