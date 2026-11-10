@@ -1,5 +1,8 @@
 # build output
 dist/
+# vercel adapter build output
+.vercel/
+
 .output/
 
 # generated types
