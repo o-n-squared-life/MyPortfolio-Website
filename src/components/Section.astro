@@ -1,0 +1,26 @@
+---
+import SectionHeader from './SectionHeader.astro';
+
+interface Props {
+    /** Anchor id for the section + its heading. */
+    anchor?: string;
+    kicker?: string;
+    title?: string;
+    subtitle?: string;
+}
+
+const { anchor, kicker, title, subtitle } = Astro.props;
+---
+
+<section id={anchor} aria-labelledby={anchor ? `${anchor}-heading` : undefined} class="flex scroll-mt-20 flex-col gap-8">
+
+    {title && (
+        <div class="flex items-start justify-between gap-4">
+            <SectionHeader anchor={anchor} kicker={kicker} title={title} subtitle={subtitle} />
+            <div class="flex-shrink-0 pt-1">
+                {Astro.slots.has('header-actions') && <slot name="header-actions" />}
+            </div>
+        </div>
+    )}
+    <slot />
+</section>

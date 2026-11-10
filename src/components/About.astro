@@ -1,0 +1,58 @@
+---
+import Section from './Section.astro';
+import Icon from './Icon.astro';
+---
+
+<Section anchor="about" kicker="About" title="A bit about me">
+    <div class="flex max-w-prose flex-col gap-4 text-[0.95rem] leading-relaxed text-sand-600 dark:text-sand-400">
+        <p>
+            I'm a backend developer with a strong interest in robotics and cybersecurity. I build scalable, efficient backend architectures with Python, Node.js, and PHP — working across frameworks like Express.js, Laravel, and Django. My focus is on RESTful APIs, databases, and modular, maintainable code.
+        </p>
+
+        <div
+            id="about-expanded"
+            hidden
+            class="animate-fadeIn flex flex-col gap-4"
+        >
+            <p>
+                Outside of backend work, I build robotics projects — microcontrollers, sensors, and automation. I'm especially interested in where software meets hardware: navigation logic, serial communication between devices, real-time sensor data. That's where code meets the real world and logic is genuinely tested.
+            </p>
+            <p>
+                I'm also a cybersecurity enthusiast who values secure, resilient software. I explore secure coding practices — encryption, token-based authentication, system hardening — and share experiments on GitHub. For me it's not just about building features, but building systems that are reliable and secure.
+            </p>
+        </div>
+    </div>
+
+    <div>
+        <button
+            type="button"
+            data-about-toggle
+            aria-expanded="false"
+            aria-controls="about-expanded"
+            class="inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-emerald-600 transition-colors duration-200 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+        >
+            <span data-about-label>Read more</span>
+            <Icon
+                name="tabler:chevron-down"
+                class="h-4 w-4 transition-transform duration-200"
+            />
+        </button>
+    </div>
+</Section>
+
+<script>
+    // About expand/collapse island (vanilla, no framework).
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-about-toggle]');
+    for (const button of buttons) {
+        button.addEventListener('click', () => {
+            const expanded = button.getAttribute('aria-expanded') === 'true';
+            button.setAttribute('aria-expanded', String(!expanded));
+            const target = document.getElementById('about-expanded');
+            if (target) target.hidden = expanded;
+            const label = button.querySelector('[data-about-label]');
+            if (label) label.textContent = expanded ? 'Read more' : 'Show less';
+            const icon = button.querySelector('svg');
+            if (icon) icon.classList.toggle('rotate-180', !expanded);
+        });
+    }
+</script>

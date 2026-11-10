@@ -1,37 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Button from '../components/Button.astro';
-import Card from '../components/Card.astro';
-import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import Input from '../components/Input.astro';
-import Settings from '../components/Settings.astro';
-import Textarea from '../components/Textarea.astro';
+import About from '../components/About.astro';
+import Footer from '../components/Footer.astro';
 ---
 
-<BaseLayout title="Ababil Mustaqim — Backend Developer" description="Tracer page: Card, Icon, Input, Textarea, Header, Footer, Modal, Settings class parity.">
-    <div class="flex flex-col gap-8 p-8">
-        <Header />
-
-        <div class="flex flex-wrap items-center gap-2">
-            <!-- Button combos not already covered by Header (primary/soft/sm square) -->
-            <Button color="gray" variant="ghost" size="xs" icon="tabler:refresh" aria-label="Refresh">xs ghost</Button>
-            <Button color="red" variant="soft" icon="tabler:refresh">red soft</Button>
-            <Button color="gray" variant="outline" size="sm" icon="tabler:refresh">gray outline</Button>
-            <Button color="primary" variant="solid" size="sm">primary solid</Button>
-            <Button color="gray" variant="ghost" size="sm" icon="tabler:x" aria-label="Close" />
-            <Button color="primary" variant="soft" size="sm" icon="tabler:refresh">primary soft</Button>
+<BaseLayout
+    title="Ababil Mustaqim — Backend Developer"
+    description="Portfolio of Ababil Mustaqim, an experienced backend developer from Bandung. Specializing in Python, Django, Flask, Node.js, PostgreSQL, and modern backend technologies."
+    keywords="ababil mustaqim, backend developer, python developer, django developer, flask, nodejs, postgresql, vue, nuxt, rest api, bandung developer, indonesia developer, portfolio"
+    ogTitle="Ababil Mustaqim - Backend Developer Portfolio"
+    ogDescription="Portfolio of Ababil Mustaqim, an experienced backend developer from Bandung. Specializing in Python, Django, Flask, Node.js, PostgreSQL, and modern backend technologies."
+>
+    <div class="mx-auto w-full max-w-3xl overflow-x-hidden px-5 pt-14 sm:px-6 md:pt-20">
+        <div class="flex flex-col gap-20 md:gap-24">
+            <Header />
+            <About />
+            <Footer />
         </div>
-
-        <Card>
-            Card body (default padding + body slot only).
-        </Card>
-
-        <Input id="tracer-input" placeholder="Your name" icon="tabler:user" autocomplete="name" required />
-        <Textarea id="tracer-textarea" placeholder="Your message" class="resize-none" />
-
-        <!-- Keep Settings mounted so the theme-toggle island stays exercisable. -->
-        <Settings />
     </div>
-    <Footer />
 </BaseLayout>
