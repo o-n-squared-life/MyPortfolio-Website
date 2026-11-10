@@ -1,11 +1,17 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { Icon } from 'astro-icon/components';
+
+const experiences = await getCollection('experiences');
+if (experiences.length !== 2) {
+  throw new Error(`experiences length ${experiences.length}, expected 2`);
+}
 ---
 
 <BaseLayout title="Ababil Mustaqim — Backend Developer" description="Tracer page: scaffold verification.">
     <div class="flex items-center gap-2 p-8">
         <Icon name="tabler:code" class="size-6" />
-        <p class="font-display text-sand-900 dark:text-sand-100">Tracer page — scaffold OK.</p>
+        <p class="font-display text-sand-900 dark:text-sand-100">Tracer page — scaffold OK. {experiences.length} experiences</p>
     </div>
 </BaseLayout>
