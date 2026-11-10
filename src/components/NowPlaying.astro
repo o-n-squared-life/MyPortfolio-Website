@@ -1,0 +1,25 @@
+---
+import Section from './Section.astro';
+import Card from './Card.astro';
+import Skeleton from './Skeleton.astro';
+---
+
+
+<Section
+    anchor="now-playing"
+    kicker="Listening"
+    title="Now playing"
+    subtitle="What I'm listening to on Spotify, live."
+>
+    <Card class="spotify-card relative overflow-hidden" bodyPadding="p-0">
+        <div class="flex items-center gap-4 p-4 sm:p-5">
+            <Skeleton variant="custom" class="h-24 w-24 flex-shrink-0 rounded-xl sm:h-32 sm:w-32" />
+            <div class="flex min-w-0 flex-1 flex-col gap-2">
+                <Skeleton variant="line" class="h-4 w-2/3" />
+                <Skeleton variant="line" class="h-3 w-1/2" />
+                <Skeleton variant="line" class="h-3 w-1/3" />
+                <Skeleton variant="custom" class="mt-2 h-2 w-full rounded-full" />
+            </div>
+        </div>
+    </Card>
+</Section>

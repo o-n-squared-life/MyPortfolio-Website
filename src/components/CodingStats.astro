@@ -1,0 +1,29 @@
+---
+import Section from './Section.astro';
+import Card from './Card.astro';
+import Skeleton from './Skeleton.astro';
+---
+
+<Section
+    anchor="coding-stats"
+    kicker="Activity"
+    title="Coding statistics"
+    subtitle="Live data from WakaTime over the last 30 days."
+>
+    <Card class="w-full overflow-hidden" bodyPadding="p-4 sm:p-5">
+        <div class="flex flex-col gap-4">
+            <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
+                <Skeleton variant="custom" class="h-16 rounded-lg" />
+                <Skeleton variant="custom" class="h-16 rounded-lg" />
+                <Skeleton variant="custom" class="h-16 rounded-lg" />
+            </div>
+            <Skeleton variant="custom" class="h-14 rounded-lg" />
+            <div class="flex flex-col gap-3 pt-1">
+                <Skeleton variant="line" class="h-3" />
+                <Skeleton variant="line" class="h-3" />
+                <Skeleton variant="line" class="h-3" />
+                <Skeleton variant="line" class="h-3" />
+            </div>
+        </div>
+    </Card>
+</Section>
