@@ -1,0 +1,75 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+---
+
+<!--
+    Settings — theme toggle + rickroll port of Nuxt components/Settings.vue.
+    Two gray/ghost/sm icon-only buttons. Theme toggle follows
+    @nuxtjs/color-mode semantics (RESEARCH §5): reads/writes the `dark`/`light`
+    classes on <html> and localStorage `nuxt-color-mode`, never re-applies on
+    load (the Phase 1 bootstrap owns initial application) and adds no
+    prefers-color-scheme listener (system tracking stays in the bootstrap).
+    Icon swap is zero-JS: both sun and moon SVGs are pre-rendered (SSR cannot
+    know the client theme) and CSS hides the inactive one under
+    `:root:not(.dark)` / `.dark`; the script only syncs aria-label/aria-pressed
+    and flips theme classes + localStorage on click.
+-->
+<div class="flex flex-row items-center gap-1" data-settings>
+    <Button
+        data-theme-toggle
+        color="gray"
+        variant="ghost"
+        size="sm"
+        square
+        aria-label="Switch to dark mode"
+        aria-pressed="false"
+    >
+        <span data-theme-icon="sun" class="hidden dark:inline-block">
+            <Icon name="tabler:sun" class="h-5 w-5" />
+        </span>
+        <span data-theme-icon="moon" class="inline-block dark:hidden">
+            <Icon name="tabler:moon" class="h-5 w-5" />
+        </span>
+    </Button>
+    <Button
+        data-rickroll
+        color="gray"
+        variant="ghost"
+        size="sm"
+        icon="tabler:info-circle"
+        aria-label="A little surprise"
+    />
+</div>
+<script>
+    document.querySelectorAll('[data-settings]').forEach((container) => {
+        const toggleEl = container.querySelector('[data-theme-toggle]');
+        const rickrollEl = container.querySelector('[data-rickroll]');
+        if (!(toggleEl instanceof HTMLElement) || !(rickrollEl instanceof HTMLElement)) return;
+        const toggle: HTMLElement = toggleEl;
+        const rickroll: HTMLElement = rickrollEl;
+
+        function syncAria() {
+            const dark = document.documentElement.classList.contains('dark');
+            toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+            toggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        }
+        // Sync aria once at hydration (icon itself is CSS-driven). This does
+        // NOT re-apply theme classes — the Phase 1 bootstrap already did that.
+        syncAria();
+
+        toggle.addEventListener('click', () => {
+            const el = document.documentElement;
+            const dark = el.classList.contains('dark');
+            // @nuxtjs/color-mode preference value: dark | light
+            localStorage.setItem('nuxt-color-mode', dark ? 'light' : 'dark');
+            el.classList.remove('dark', 'light');
+            el.classList.add(dark ? 'light' : 'dark');
+            syncAria();
+        });
+
+        rickroll.addEventListener('click', () => {
+            window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '_blank');
+        });
+    });
+</script>

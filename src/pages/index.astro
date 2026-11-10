@@ -5,10 +5,11 @@ import Card from '../components/Card.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Input from '../components/Input.astro';
+import Settings from '../components/Settings.astro';
 import Textarea from '../components/Textarea.astro';
 ---
 
-<BaseLayout title="Ababil Mustaqim — Backend Developer" description="Tracer page: Card, Icon, Input, Textarea, Header, Footer class parity.">
+<BaseLayout title="Ababil Mustaqim — Backend Developer" description="Tracer page: Card, Icon, Input, Textarea, Header, Footer, Modal, Settings class parity.">
     <div class="flex flex-col gap-8 p-8">
         <Header />
 
@@ -28,6 +29,9 @@ import Textarea from '../components/Textarea.astro';
 
         <Input id="tracer-input" placeholder="Your name" icon="tabler:user" autocomplete="name" required />
         <Textarea id="tracer-textarea" placeholder="Your message" class="resize-none" />
+
+        <!-- Keep Settings mounted so the theme-toggle island stays exercisable. -->
+        <Settings />
     </div>
     <Footer />
 </BaseLayout>

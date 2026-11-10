@@ -1,0 +1,102 @@
+---
+
+interface Props {
+    id: string;
+    width?: string;
+    open?: boolean;
+}
+
+const {
+    id,
+    width = 'sm:max-w-lg',
+    open = false,
+} = Astro.props;
+---
+
+<!--
+    Modal — vanilla <dialog> port of @nuxt/ui UModal (Headless-UI Dialog).
+    Overlay/panel classes transcribed from the Nuxt capture (RESEARCH §2.1):
+    overlay `fixed inset-0 transition-opacity bg-gray-200/75 dark:bg-gray-800/75`
+    → translated to ::backdrop (top-layer equivalent), container
+    `flex min-h-full items-end sm:items-center justify-center text-center p-4 sm:p-0 sm:my-8`,
+    panel `relative text-left rtl:text-right flex flex-col bg-white dark:bg-gray-900 rounded-2xl shadow-xl w-full {width}`.
+    Animation simplified to a CSS fade/translate via @starting-style — the JS
+    enter/leave transitions of Headless UI are dropped (RESEARCH §3: both usage
+    sites are short-lived utility modals).
+-->
+<div data-modal-container={id} class="fixed inset-0 overflow-y-auto">
+    <div class="flex min-h-full items-end sm:items-center justify-center text-center p-4 sm:p-0 sm:my-8">
+        <dialog id={id} class={`relative text-left rtl:text-right flex flex-col bg-white dark:bg-gray-900 rounded-2xl shadow-xl w-full ${width}`} {...(open ? { open: true } : {})}>
+            <slot />
+        </dialog>
+    </div>
+</div>
+<style>
+    [data-modal-container] {
+        position: fixed;
+        inset: 0;
+        overflow-y: auto;
+        /* top-layer: hidden while no dialog inside is open */
+        visibility: hidden;
+        pointer-events: none;
+    }
+    [data-modal-container]:has(dialog[open]) {
+        visibility: visible;
+        pointer-events: auto;
+    }
+    dialog {
+        /* bg-gray-200/75 light, dark:bg-gray-800/75 dark — the UModal overlay color */
+        --modal-backdrop: rgb(229 231 235 / 0.75);
+    }
+    :global(.dark) dialog {
+        --modal-backdrop: rgb(31 41 55 / 0.75);
+    }
+    dialog::backdrop {
+        background: var(--modal-backdrop);
+    }
+    /* Simplified enter animation (RESEARCH §3): fade + rise, no leave transition. */
+    dialog {
+        opacity: 0;
+        transform: translateY(1rem) scale(0.97);
+    }
+    dialog[open] {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        transition: opacity 0.3s ease-out, transform 0.2s ease-out;
+    }
+    @starting-style {
+        dialog[open] {
+            opacity: 0;
+            transform: translateY(1rem) scale(0.97);
+        }
+    }
+</style>
+<script is:inline>
+    (function () {
+        // Modal open/close wiring (RESEARCH §3): triggers via data-modal-open,
+        // close buttons via data-modal-close. Escape is handled natively by
+        // <dialog>; backdrop click = click landing on the dialog element itself
+        // (dialog is w-full, so the container padding area hits the dialog).
+        function onTrigger(e) {
+            var id = e.currentTarget && e.currentTarget.getAttribute('data-modal-open');
+            if (!id) return;
+            var dialog = document.getElementById(id);
+            if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+        }
+        function onClose(e) {
+            var id = e.currentTarget && e.currentTarget.getAttribute('data-modal-close');
+            if (!id) return;
+            var dialog = document.getElementById(id);
+            if (dialog && typeof dialog.close === 'function') dialog.close();
+        }
+        document.addEventListener('click', function (e) {
+            var t = e.target;
+            if (!(t instanceof Element)) return;
+            var openId = t.closest('[data-modal-open]');
+            var closeId = t.closest('[data-modal-close]');
+            if (openId) onTrigger({ currentTarget: openId });
+            else if (closeId) onClose({ currentTarget: closeId });
+            else if (t instanceof HTMLDialogElement && t.open && t === e.target) t.close();
+        });
+    })();
+</script>
