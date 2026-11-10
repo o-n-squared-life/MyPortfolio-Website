@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+
+interface Props {
+    title: string;
+    description: string;
+    noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <script is:inline>
+            // No-FOUC theme bootstrap — @nuxtjs/color-mode v3 semantics.
+            (function () {
+                var preference = localStorage.getItem('nuxt-color-mode');
+                if (preference !== 'dark' && preference !== 'light') preference = 'system';
+                var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+                function systemDark() {
+                    return !!media && media.media !== 'not all' && media.matches;
+                }
+                function resolve() {
+                    return preference === 'system' ? (systemDark() ? 'dark' : 'light') : preference;
+                }
+                function apply(mode) {
+                    var el = document.documentElement;
+                    el.classList.remove('dark', 'light');
+                    el.classList.add(mode);
+                }
+                apply(resolve());
+                if (media && media.addEventListener) {
+                    media.addEventListener('change', function () {
+                        if (preference === 'system') apply(resolve());
+                    });
+                }
+            })();
+        </script>
+    </head>
+    <body>
+        <div class="grain ambient min-h-screen bg-sand-50 dark:bg-sand-950">
+            <a href="#main" class="skip-link">Skip to content</a>
+            <slot name="header" />
+            <main id="main">
+                <slot />
+            </main>
+            <slot name="footer" />
+        </div>
+    </body>
+</html>

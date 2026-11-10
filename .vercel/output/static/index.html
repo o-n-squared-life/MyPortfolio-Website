@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"> <head><script>
+            // No-FOUC theme bootstrap — @nuxtjs/color-mode v3 semantics.
+            (function () {
+                var preference = localStorage.getItem('nuxt-color-mode');
+                if (preference !== 'dark' && preference !== 'light') preference = 'system';
+                var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+                function systemDark() {
+                    return !!media && media.media !== 'not all' && media.matches;
+                }
+                function resolve() {
+                    return preference === 'system' ? (systemDark() ? 'dark' : 'light') : preference;
+                }
+                function apply(mode) {
+                    var el = document.documentElement;
+                    el.classList.remove('dark', 'light');
+                    el.classList.add(mode);
+                }
+                apply(resolve());
+                if (media && media.addEventListener) {
+                    media.addEventListener('change', function () {
+                        if (preference === 'system') apply(resolve());
+                    });
+                }
+            })();
+        </script><link rel="stylesheet" href="/_astro/index.DPLwov53.css"></head> <body> <div class="grain ambient min-h-screen bg-sand-50 dark:bg-sand-950"> <a href="#main" class="skip-link">Skip to content</a>  <main id="main">  <div class="flex items-center gap-2 p-8"> <svg width="1em" height="1em" viewBox="0 0 24 24" class="size-6" data-icon="tabler:code">   <symbol id="ai:tabler:code"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m7 8l-4 4l4 4m10-8l4 4l-4 4M14 4l-4 16"/></symbol><use href="#ai:tabler:code"></use>  </svg> <p class="font-display text-sand-900 dark:text-sand-100">Tracer page — scaffold OK.</p> </div>  </main>  </div> </body></html>

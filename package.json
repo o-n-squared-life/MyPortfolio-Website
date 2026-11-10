@@ -1,0 +1,31 @@
+{
+  "name": "myportfolio-website-astro",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@iconify-json/devicon": "^1.2.79",
+    "@iconify-json/fa6-brands": "^1.2.6",
+    "@iconify-json/logos": "^1.2.19",
+    "@iconify-json/material-icon-theme": "^1.2.77",
+    "@iconify-json/simple-icons": "^1.2.102",
+    "@iconify-json/skill-icons": "^1.2.4",
+    "@iconify-json/tabler": "^1.2.44",
+    "@tailwindcss/vite": "^4",
+    "astro": "^5.18.2",
+    "astro-icon": "^1.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/vercel": "^9.0.5",
+    "@types/node": "^22",
+    "typescript": "^5"
+  }
+}
