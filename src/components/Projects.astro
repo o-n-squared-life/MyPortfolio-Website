@@ -6,7 +6,7 @@ import Modal from './Modal.astro';
 import ProjectCard from './Project.astro';
 
 const projects = await getCollection('projects');
-const raw = projects.map((p) => ({ ...p.data, slug: p.id }));
+const raw = projects.map((p) => ({ ...p.data }));
 
 const projectTypes = ['featured', 'game', 'web', 'scripting', 'desktop'] as const;
 const projectTypesLabels: Record<string, string> = {
