@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Section from './Section.astro';
+import Timeline, { type TimelineItem } from './Timeline.astro';
+
+const experiences = await getCollection('experiences');
+
+const typeLabel: Record<string, string> = {
+    apprenticeship: 'Apprenticeship',
+    internship: 'Internship',
+    job: 'Full-time',
+    freelance: 'Freelance',
+    contract: 'Contract',
+};
+
+const items: TimelineItem[] = experiences.map((exp) => ({
+    id: exp.id,
+    title: exp.data.company,
+    url: exp.data.company_url || undefined,
+    role: exp.data.position,
+    badge: exp.data.type ? (typeLabel[exp.data.type] ?? exp.data.type) : undefined,
+    period: { start: exp.data.start_date, end: exp.data.end_date },
+    description: exp.data.content_en ?? '',
+    technologies: exp.data.technologies || [],
+}));
+---
+
+<Section
+    anchor="experience"
+    kicker="Career"
+    title="Experience"
+    subtitle="Where I've worked and what I built there."
+>
+    <Timeline items={items} icon="briefcase" showTech />
+</Section>

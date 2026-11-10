@@ -1,0 +1,227 @@
+---
+import Icon from './Icon.astro';
+import Techno from './Techno.astro';
+
+export interface TimelineItem {
+    id?: string;
+    title?: string;
+    url?: string;
+    role?: string;
+    location?: string;
+    badge?: string;
+    period?: { start?: string; end?: string };
+    description?: string;
+    technologies?: string[];
+}
+
+interface Props {
+    items: TimelineItem[];
+    icon?: 'briefcase' | 'school';
+    showTech?: boolean;
+}
+
+const { items, icon = 'briefcase', showTech = false } = Astro.props;
+
+const truncate = (text: string, max = 220) => {
+    if (text.length <= max) return text;
+    return text.substring(0, max).trimEnd() + '…';
+};
+const plain = (html: string) => html.replace(/<[^>]*>/g, '');
+const needsTrunc = (html: string, max = 220) => plain(html).length > max;
+const iconName = icon === 'briefcase' ? 'tabler:briefcase' : 'tabler:school';
+---
+
+<div class="relative" data-timeline>
+    <!-- Vertical line (desktop) -->
+    <div
+        class="absolute bottom-3 left-[19px] top-3 hidden w-px bg-gradient-to-b from-sand-300 via-sand-200 to-transparent dark:from-sand-700 dark:via-sand-800 sm:block"
+        aria-hidden="true"
+    />
+
+    <div class="flex flex-col gap-4 sm:gap-6">
+        {items.map((item, index) => (
+            <article
+                class="tl-entry group relative flex gap-5 sm:gap-6"
+                style={`--i: ${index}`}
+            >
+                <!-- Node -->
+                <div class="relative z-10 hidden flex-shrink-0 items-start pt-0.5 sm:flex">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-sand-200 bg-white shadow-soft transition-colors duration-300 group-hover:border-emerald-300 dark:border-sand-700 dark:bg-sand-900 dark:group-hover:border-emerald-700">
+                        <Icon name={iconName} class="h-4 w-4 text-sand-400 transition-colors duration-300 group-hover:text-emerald-600 dark:text-sand-500" />
+                    </div>
+                </div>
+
+                <!-- Card (mobile: left border accent + rounded-tl, desktop: full rounded) -->
+                <div class="min-w-0 flex-1 overflow-hidden rounded-r-2xl rounded-bl-2xl border border-sand-200 bg-white transition-all duration-300 group-hover:border-sand-300 group-hover:shadow-soft dark:border-sand-800 dark:bg-sand-900 dark:group-hover:border-sand-700 sm:rounded-2xl">
+                    <div class="flex flex-col gap-3 p-5">
+                        <!-- Top row -->
+                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                            <div class="flex flex-col gap-0.5">
+                                {item.url ? (
+                                    <a
+                                        href={item.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="group/link inline-flex items-center gap-1 font-display text-base font-semibold text-sand-900 transition-colors duration-200 hover:text-emerald-700 dark:text-sand-100 dark:hover:text-emerald-300"
+                                    >
+                                        {item.title}
+                                        <Icon name="tabler:external-link" class="h-3.5 w-3.5 flex-shrink-0 opacity-0 transition-opacity duration-200 group-hover/link:opacity-70" />
+                                    </a>
+                                ) : (
+                                    <span class="font-display text-base font-semibold text-sand-900 dark:text-sand-100">
+                                        {item.title}
+                                    </span>
+                                )}
+                                {item.role && (
+                                    <p class="text-sm text-sand-500 dark:text-sand-400">{item.role}</p>
+                                )}
+                            </div>
+
+                            <div class="flex flex-shrink-0 flex-wrap items-center gap-2">
+                                {item.badge && (
+                                    <span class="rounded-md bg-sand-100 px-2 py-0.5 text-xs font-medium text-sand-600 dark:bg-sand-800 dark:text-sand-400">
+                                        {item.badge}
+                                    </span>
+                                )}
+                                {item.location && (
+                                    <span class="inline-flex items-center gap-1 text-xs text-sand-400 dark:text-sand-500">
+                                        <Icon name="tabler:map-pin" class="h-3 w-3 flex-shrink-0" />
+                                        {item.location}
+                                    </span>
+                                )}
+                                {item.period?.start && (
+                                    <span class="tnum inline-flex items-center gap-1 font-mono text-xs text-sand-400 dark:text-sand-500">
+                                        <Icon name="tabler:calendar" class="h-3 w-3 flex-shrink-0" />
+                                        {item.period.start}
+                                        <span class="mx-0.5">–</span>
+                                        {item.period.end ?? 'Present'}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+
+                        <div class="h-px bg-sand-100 dark:bg-sand-800" />
+
+                        <!-- Description -->
+                        {item.description && (
+                            <div class="flex flex-col gap-2">
+                                <p class="text-sm leading-relaxed text-sand-600 dark:text-sand-400">
+                                    {truncate(plain(item.description))}
+                                </p>
+                                {needsTrunc(item.description) && (
+                                    <button
+                                        type="button"
+                                        data-tl-toggle
+                                        data-full={plain(item.description)}
+                                        data-truncated={truncate(plain(item.description))}
+                                        aria-expanded="false"
+                                        class="inline-flex w-fit items-center gap-1 rounded text-xs font-medium text-emerald-600 transition-colors duration-200 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+                                    >
+                                        <span data-tl-label>Read more</span>
+                                        <Icon name="tabler:chevron-down" class="h-3.5 w-3.5 transition-transform duration-200" data-tl-chevron />
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        <!-- Tech pills -->
+                        {showTech && item.technologies && item.technologies.length > 0 && (
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1" data-technos>
+                                {item.technologies.map((tech, ti) => (
+                                    <span
+                                        class:list={[
+                                            'inline-flex items-center gap-1 rounded-md bg-sand-100 px-2 py-1 text-xs font-medium text-sand-600 dark:bg-sand-800 dark:text-sand-400',
+                                            ti >= 4 && 'hidden',
+                                            ti >= 4 && 'data-tl-extra',
+                                        ]}
+                                        data-extra={ti >= 4 ? 'true' : undefined}
+                                    >
+                                        <Techno techno={tech} />
+                                    </span>
+                                ))}
+                                {item.technologies.length > 4 && (
+                                    <button
+                                        type="button"
+                                        data-tl-tech-toggle
+                                        data-count={item.technologies.length - 4}
+                                        aria-expanded="false"
+                                        class="inline-flex items-center gap-1 rounded-md border border-sand-200 px-2 py-1 text-xs text-sand-400 transition-colors duration-200 hover:border-sand-300 hover:text-sand-600 dark:border-sand-700 dark:text-sand-500 dark:hover:border-sand-600 dark:hover:text-sand-300"
+                                    >
+                                        +{item.technologies.length - 4} more
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </article>
+        ))}
+    </div>
+</div>
+
+<style>
+    @media (max-width: 639px) {
+        .tl-entry > div:last-child {
+            position: relative;
+        }
+        .tl-entry > div:last-child::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: rgb(52 211 153 / 0.7);
+        }
+    }
+    .tl-entry {
+        animation: tlEnter 0.45s ease-out both;
+        animation-delay: calc(var(--i, 0) * 90ms);
+    }
+    @keyframes tlEnter {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .tl-entry {
+            animation: none;
+        }
+    }
+</style>
+
+<script is:inline>
+    (function () {
+        document.querySelectorAll('[data-timeline]').forEach(function (container) {
+            if (container.dataset.tlBound) return;
+            container.dataset.tlBound = '1';
+            container.querySelectorAll('[data-tl-toggle]').forEach(function (btn) {
+                var p = btn.parentElement.querySelector('p');
+                btn.addEventListener('click', function () {
+                    var open = btn.getAttribute('aria-expanded') === 'true';
+                    btn.setAttribute('aria-expanded', String(!open));
+                    btn.querySelector('[data-tl-label]').textContent = !open ? 'Show less' : 'Read more';
+                    var chev = btn.querySelector('[data-tl-chevron]');
+                    if (chev) chev.classList.toggle('rotate-180', !open);
+                    p.textContent = open ? btn.getAttribute('data-truncated') : btn.getAttribute('data-full');
+                });
+            });
+            container.querySelectorAll('[data-tl-tech-toggle]').forEach(function (btn) {
+                var count = Number(btn.getAttribute('data-count'));
+                btn.addEventListener('click', function () {
+                    var open = btn.getAttribute('aria-expanded') === 'true';
+                    btn.setAttribute('aria-expanded', String(!open));
+                    btn.textContent = open ? '+' + count + ' more' : 'Show less';
+                    btn.parentElement.querySelectorAll('[data-extra="true"]').forEach(function (pill) {
+                        pill.classList.toggle('hidden', open);
+                    });
+                });
+            });
+        });
+    })();
+</script>
