@@ -33,3 +33,5 @@ src/data/*.json
 
 # planning docs are not committed
 .planning/
+# build-fetched README markdown cache (src/lib/readme.ts)
+src/data/readme/

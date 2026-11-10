@@ -21,7 +21,9 @@
     "@iconify-json/tabler": "^1.2.44",
     "@tailwindcss/vite": "^4",
     "astro": "^5.18.2",
-    "astro-icon": "^1.2.0"
+    "astro-icon": "^1.2.0",
+    "isomorphic-dompurify": "^3.19",
+    "marked": "^18"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
