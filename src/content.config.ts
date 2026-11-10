@@ -1,27 +1,47 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { file } from 'astro/loaders';
+import {
+  experienceSchema,
+  projectSchema,
+  skillSchema,
+  educationSchema,
+  certificationSchema,
+} from './schemas';
 
-// Schema transcribed from the actual data/experiences.json (RESEARCH §1), not Nuxt data/types.ts.
-const experienceSchema = z.object({
-  id: z.number(),
-  company: z.string(),
-  // Nullable: the freelance record has company_url: null (RESEARCH §4 loose-field 2).
-  company_url: z.string().nullable(),
-  position: z.string(),
-  start_date: z.string(),
-  end_date: z.string(),
-  type: z.string(),
-  technologies: z.array(z.string()),
-  content_en: z.string(),
-  content_id: z.string(),
-});
+export type {
+  Experience,
+  Project,
+  Skill,
+  Education,
+  Certification,
+} from './schemas';
 
 // Deviation from ARCHITECTURE §1/§2: src/content.config.ts (Astro 5 convention), not src/content/config.ts.
-export type Experience = z.infer<typeof experienceSchema>;
-
 export const collections = {
   experiences: defineCollection({
     loader: file('src/content/experiences.json'),
     schema: experienceSchema,
+  }),
+  projects: defineCollection({
+    loader: file('src/content/projects.json'),
+    schema: projectSchema,
+  }),
+  skills: defineCollection({
+    loader: file('src/content/skills.json'),
+    schema: skillSchema,
+  }),
+  education: defineCollection({
+    loader: file('src/content/education.json'),
+    schema: educationSchema,
+  }),
+  // Index-keyed custom load (RESEARCH §6 option A): keeps the JSON byte-identical while
+  // avoiding the file() loader's unique-id overwrite, which would silently drop the
+  // duplicate id: 2 record (7 records → 6).
+  certifications: defineCollection({
+    loader: file('src/content/certifications.json', {
+      parser: (text) =>
+        Object.fromEntries(JSON.parse(text).map((r: unknown, i: number) => [String(i), r])),
+    }),
+    schema: certificationSchema,
   }),
 };
