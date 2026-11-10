@@ -1,0 +1,40 @@
+---
+interface Props {
+    class?: string;
+    bodyPadding?: string;
+    bodyClass?: string;
+}
+
+const { class: className, bodyPadding = 'px-4 py-5 sm:p-6', bodyClass = '' } = Astro.props;
+
+// Stock Nuxt UI kit card defaults with the app's tailwind.config.js brand
+// overrides applied (bg-sand-900, divide-sand, ring-sand, rounded-2xl,
+// shadow-soft), matching the captured home-page HTML.
+// body.padding: 'px-4 py-5 sm:p-6', header/footer padding below.
+const wrapper = [
+    'rounded-2xl',
+    'divide-y',
+    'divide-sand-100',
+    'dark:divide-sand-800',
+    'ring-1',
+    'ring-sand-200',
+    'dark:ring-sand-800',
+    'shadow',
+    'shadow-soft',
+    'bg-white',
+    'dark:bg-sand-900',
+]
+    .concat(className ? [className] : [])
+    .join(' ');
+
+const hasHeader = Astro.slots.has('header');
+const hasFooter = Astro.slots.has('footer');
+---
+
+<div class={wrapper}>
+    {hasHeader && <div class="px-4 py-5 sm:px-6"><slot name="header" /></div>}
+    <div class={`${bodyPadding} ${bodyClass}`}>
+        <slot />
+    </div>
+    {hasFooter && <div class="px-4 py-4 sm:px-6"><slot name="footer" /></div>}
+</div>

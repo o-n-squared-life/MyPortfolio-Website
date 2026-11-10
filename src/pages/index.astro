@@ -1,28 +1,33 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
+import Card from '../components/Card.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Input from '../components/Input.astro';
+import Textarea from '../components/Textarea.astro';
 ---
 
-<BaseLayout title="Ababil Mustaqim — Backend Developer" description="Tracer page: Button primitive class parity.">
-    <div class="flex items-center gap-2 p-8">
-        <Button
-            color="gray"
-            variant="ghost"
-            size="sm"
-            icon="tabler:moon"
-            aria-label="Switch to dark mode"
-            aria-pressed={false}
-        />
-        <Button
-            color="primary"
-            variant="soft"
-            size="sm"
-            square
-            icon="tabler:brand-github"
-            aria-label="GitHub"
-            href="https://github.com/birdfromhell"
-            target="_blank"
-            rel="noopener noreferrer"
-        />
+<BaseLayout title="Ababil Mustaqim — Backend Developer" description="Tracer page: Card, Icon, Input, Textarea, Header, Footer class parity.">
+    <div class="flex flex-col gap-8 p-8">
+        <Header />
+
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- Button combos not already covered by Header (primary/soft/sm square) -->
+            <Button color="gray" variant="ghost" size="xs" icon="tabler:refresh" aria-label="Refresh">xs ghost</Button>
+            <Button color="red" variant="soft" icon="tabler:refresh">red soft</Button>
+            <Button color="gray" variant="outline" size="sm" icon="tabler:refresh">gray outline</Button>
+            <Button color="primary" variant="solid" size="sm">primary solid</Button>
+            <Button color="gray" variant="ghost" size="sm" icon="tabler:x" aria-label="Close" />
+            <Button color="primary" variant="soft" size="sm" icon="tabler:refresh">primary soft</Button>
+        </div>
+
+        <Card>
+            Card body (default padding + body slot only).
+        </Card>
+
+        <Input id="tracer-input" placeholder="Your name" icon="tabler:user" autocomplete="name" required />
+        <Textarea id="tracer-textarea" placeholder="Your message" class="resize-none" />
     </div>
+    <Footer />
 </BaseLayout>

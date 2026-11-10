@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+    id: string;
+    type?: string;
+    placeholder?: string;
+    required?: boolean;
+    autocomplete?: string;
+    icon?: string;
+}
+
+const { id, type = 'text', placeholder, required = false, autocomplete, icon } = Astro.props;
+
+// Class parity with the Nuxt UI kit's input config (white/outline) + app.config
+// input.default.size 'md' ('text-sm px-3 py-2') and leading icon padding ps-10.
+const classes = [
+    'relative',
+    'block',
+    'w-full',
+    'disabled:cursor-not-allowed',
+    'disabled:opacity-75',
+    'focus:outline-none',
+    'border-0',
+    'form-input',
+    'rounded-md',
+    'placeholder-gray-400',
+    'dark:placeholder-gray-500',
+    'text-sm',
+    'px-3 py-2',
+    'shadow-sm',
+    'bg-white',
+    'dark:bg-gray-900',
+    'text-gray-900',
+    'dark:text-white',
+    'ring-1',
+    'ring-inset',
+    'ring-gray-300',
+    'dark:ring-gray-700',
+    'focus:ring-2',
+    'focus:ring-primary-500',
+    'dark:focus:ring-primary-400',
+    icon ? 'ps-10' : '',
+]
+    .filter(Boolean)
+    .join(' ');
+---
+
+<div class="relative">
+    <input id={id} type={type as 'text'} placeholder={placeholder} required={required} autocomplete={autocomplete} class={classes} />
+    {icon && (
+        <span class="absolute inset-y-0 start-0 flex items-center pointer-events-none px-3">
+            <Icon name={icon} class="h-5 w-5 text-gray-400 dark:text-gray-500" />
+        </span>
+    )}
+</div>

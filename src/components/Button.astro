@@ -11,6 +11,7 @@ interface Props {
     disabled?: boolean;
     ariaLabel?: string;
     ariaPressed?: boolean | 'true' | 'false' | 'mixed';
+    class?: string;
     icon?: string;
     [key: string]: unknown;
 }
@@ -25,6 +26,7 @@ const {
     disabled = false,
     ariaLabel,
     ariaPressed,
+    class: className,
     icon,
     ...rest
 } = Astro.props;
@@ -33,8 +35,9 @@ const {
 const hasLabel = Astro.slots.has('default') || icon === undefined;
 const isSquare = square || !hasLabel;
 
-// Pre-written variant tokens, color substituted per @nuxt/ui button.js (stock,
-// app.config only overrides loadingIcon). Literal strings, no twMerge/safelist.
+// Pre-written variant tokens, color substituted per the Nuxt UI kit's button
+// config (stock, app.config only overrides loadingIcon). Literal strings, no
+// twMerge/safelist.
 const colorVariant: Record<string, Record<string, string>> = {
     gray: {
         solid: 'shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-700 text-gray-700 dark:text-gray-200 bg-gray-50 hover:bg-gray-100 disabled:bg-gray-50 aria-disabled:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700/50 dark:disabled:bg-gray-800 dark:aria-disabled:bg-gray-800 focus-visible:ring-2 focus-visible:ring-primary-500 dark:focus-visible:ring-primary-400',
@@ -57,7 +60,7 @@ const padClass = isSquare
     : 'px-2.5 py-1.5';
 const inlineTail = 'inline-flex items-center transition-transform duration-200 ease-spring hover:-translate-y-0.5 active:scale-95';
 
-const classes = [base, sizeClass, padClass, colorVariant[color]?.[variant] ?? '', inlineTail].filter(Boolean).join(' ');
+const classes = [base, sizeClass, padClass, colorVariant[color]?.[variant] ?? '', inlineTail, className ?? ''].filter(Boolean).join(' ');
 
 const iconSize = size === 'xs' ? 'h-4 w-4' : 'h-5 w-5';
 const iconName = loading ? 'tabler:loader-2' : icon;
