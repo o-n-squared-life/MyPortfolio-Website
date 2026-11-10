@@ -1,11 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { Icon } from 'astro-icon/components';
+import Button from '../components/Button.astro';
 ---
 
-<BaseLayout title="Ababil Mustaqim — Backend Developer" description="Tracer page: scaffold verification.">
+<BaseLayout title="Ababil Mustaqim — Backend Developer" description="Tracer page: Button primitive class parity.">
     <div class="flex items-center gap-2 p-8">
-        <Icon name="tabler:code" class="size-6" />
-        <p class="font-display text-sand-900 dark:text-sand-100">Tracer page — scaffold OK.</p>
+        <Button
+            color="gray"
+            variant="ghost"
+            size="sm"
+            icon="tabler:moon"
+            aria-label="Switch to dark mode"
+            aria-pressed={false}
+        />
+        <Button
+            color="primary"
+            variant="soft"
+            size="sm"
+            square
+            icon="tabler:brand-github"
+            aria-label="GitHub"
+            href="https://github.com/birdfromhell"
+            target="_blank"
+            rel="noopener noreferrer"
+        />
     </div>
 </BaseLayout>

@@ -1,0 +1,94 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+    href?: string;
+    color?: 'primary' | 'gray' | 'red';
+    variant?: 'solid' | 'soft' | 'ghost' | 'outline';
+    size?: 'xs' | 'sm';
+    square?: boolean;
+    loading?: boolean;
+    disabled?: boolean;
+    ariaLabel?: string;
+    ariaPressed?: boolean | 'true' | 'false' | 'mixed';
+    icon?: string;
+    [key: string]: unknown;
+}
+
+const {
+    href,
+    color = 'primary',
+    variant = 'solid',
+    size = 'sm',
+    square = false,
+    loading = false,
+    disabled = false,
+    ariaLabel,
+    ariaPressed,
+    icon,
+    ...rest
+} = Astro.props;
+
+// Nuxt Button auto-detects icon-only buttons as square (no label/slot).
+const hasLabel = Astro.slots.has('default') || icon === undefined;
+const isSquare = square || !hasLabel;
+
+// Pre-written variant tokens, color substituted per @nuxt/ui button.js (stock,
+// app.config only overrides loadingIcon). Literal strings, no twMerge/safelist.
+const colorVariant: Record<string, Record<string, string>> = {
+    gray: {
+        solid: 'shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-700 text-gray-700 dark:text-gray-200 bg-gray-50 hover:bg-gray-100 disabled:bg-gray-50 aria-disabled:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700/50 dark:disabled:bg-gray-800 dark:aria-disabled:bg-gray-800 focus-visible:ring-2 focus-visible:ring-primary-500 dark:focus-visible:ring-primary-400',
+        ghost: 'text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-primary-500 dark:focus-visible:ring-primary-400',
+        outline: 'ring-1 ring-inset ring-current text-gray-500 dark:text-gray-400 hover:bg-gray-50 disabled:bg-transparent aria-disabled:bg-transparent dark:hover:bg-gray-950 dark:disabled:bg-transparent dark:aria-disabled:bg-transparent focus-visible:ring-2 focus-visible:ring-gray-500 dark:focus-visible:ring-gray-400',
+    },
+    red: {
+        soft: 'text-red-500 dark:text-red-400 bg-red-50 hover:bg-red-100 disabled:bg-red-50 aria-disabled:bg-red-50 dark:bg-red-950 dark:hover:bg-red-900 dark:disabled:bg-red-950 dark:aria-disabled:bg-red-950 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-500 dark:focus-visible:ring-red-400',
+    },
+    primary: {
+        solid: 'shadow-sm text-white dark:text-gray-900 bg-primary-500 hover:bg-primary-600 disabled:bg-primary-500 aria-disabled:bg-primary-500 dark:bg-primary-400 dark:hover:bg-primary-500 dark:disabled:bg-primary-400 dark:aria-disabled:bg-primary-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:focus-visible:outline-primary-400',
+        soft: 'text-primary-500 dark:text-primary-400 bg-primary-50 hover:bg-primary-100 disabled:bg-primary-50 aria-disabled:bg-primary-50 dark:bg-primary-950 dark:hover:bg-primary-900 dark:disabled:bg-primary-950 dark:aria-disabled:bg-primary-950 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 dark:focus-visible:ring-primary-400',
+    },
+};
+
+const base = 'focus:outline-none focus-visible:outline-0 disabled:cursor-not-allowed disabled:opacity-75 aria-disabled:cursor-not-allowed aria-disabled:opacity-75 flex-shrink-0 font-medium rounded-md';
+const sizeClass = size === 'xs' ? 'text-xs gap-x-1.5' : 'text-sm gap-x-1.5';
+const padClass = isSquare
+    ? 'p-1.5'
+    : 'px-2.5 py-1.5';
+const inlineTail = 'inline-flex items-center transition-transform duration-200 ease-spring hover:-translate-y-0.5 active:scale-95';
+
+const classes = [base, sizeClass, padClass, colorVariant[color]?.[variant] ?? '', inlineTail].filter(Boolean).join(' ');
+
+const iconSize = size === 'xs' ? 'h-4 w-4' : 'h-5 w-5';
+const iconName = loading ? 'tabler:loader-2' : icon;
+const iconClass = loading ? `${iconSize} animate-spin` : iconSize;
+---
+
+{
+    href ? (
+        <a
+            href={href}
+            class={classes}
+            aria-label={ariaLabel}
+            aria-pressed={ariaPressed}
+            aria-disabled={disabled || undefined}
+            {...rest}
+        >
+            {iconName && <Icon name={iconName} class={iconClass} />}
+            {hasLabel && <slot />}
+        </a>
+    ) : (
+        <button
+            type="button"
+            class={classes}
+            aria-label={ariaLabel}
+            aria-pressed={ariaPressed}
+            aria-disabled={disabled || undefined}
+            disabled={disabled || undefined}
+            {...rest}
+        >
+            {iconName && <Icon name={iconName} class={iconClass} />}
+            {hasLabel && <slot />}
+        </button>
+    )
+}
