@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Card from '../components/Card.astro';
+import Button from '../components/Button.astro';
+
+const resumeFile = import.meta.env.PUBLIC_RESUME_URL?.trim() ?? '';
+const hasResume = resumeFile.length > 0;
+---
+
+<BaseLayout
+    title="Resume - Ababil Mustaqim | Backend Developer CV Download"
+    description="Download the CV/Resume of Ababil Mustaqim, a backend developer experienced in Python, Django, Node.js, and modern technologies. PDF format available."
+    keywords="ababil mustaqim cv, ababil mustaqim resume, backend developer cv, python developer resume, django developer cv, download cv, curriculum vitae"
+    ogTitle="Resume - Ababil Mustaqim | Backend Developer CV"
+    ogDescription="Download the CV/Resume of Ababil Mustaqim, a backend developer experienced in Python, Django, Node.js, and modern technologies."
+>
+    <div class="mx-auto w-full max-w-5xl overflow-x-hidden px-5 py-10 sm:px-6">
+        <a
+            href="/"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+        >
+            ← Back home
+        </a>
+
+        <div class="mt-6 mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <h1 class="font-display text-3xl font-semibold tracking-tight text-sand-900 dark:text-sand-100">
+                Resume
+            </h1>
+
+            {hasResume && (
+                <Button
+                    href={resumeFile}
+                    download="Ababil-CV.pdf"
+                    target="_blank"
+                    icon="tabler:file-download"
+                >
+                    Download resume
+                </Button>
+            )}
+            {!hasResume && (
+                <p class="text-sm text-sand-500 dark:text-sand-400">
+                    Resume isn't available yet.
+                </p>
+            )}
+        </div>
+
+        {hasResume ? (
+            <Card class="w-full" bodyPadding="p-0">
+                <embed
+                    src={resumeFile}
+                    type="application/pdf"
+                    title="Ababil Mustaqim's resume (PDF)"
+                    class="min-h-[80vh] w-full rounded-b-2xl"
+                />
+            </Card>
+        ) : (
+            <Card class="w-full">
+                <p class="text-sm text-sand-500 dark:text-sand-400">
+                    The resume URL isn't configured. Set <code class="rounded bg-sand-100 px-1.5 py-0.5 font-mono text-xs dark:bg-sand-800">PUBLIC_RESUME_URL</code> to a public PDF link to show it here.
+                </p>
+            </Card>
+        )}
+    </div>
+</BaseLayout>
