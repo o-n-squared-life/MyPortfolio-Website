@@ -1,0 +1,49 @@
+<!--
+    ConfettiButton — port of Nuxt components/confettisButton.vue + composables/confettis.ts.
+    A plain .astro component: no client:load (the inline <script> runs on page
+    load, the confetti handler fires only on click). js-confetti is lazily
+    imported on first click, one cached instance, concurrency cap of 3
+    simultaneous bursts (RESEARCH §1.1). The Nuxt dead clearCanvas branch is
+    dropped (RESEARCH §7 decision 2).
+-->
+<button
+    type="button"
+    aria-label="Launch confetti"
+    class="group relative shrink-0 cursor-pointer rounded-3xl focus-visible:outline-none"
+    data-confetti-button
+>
+    <img
+        src="/photo.jpeg"
+        alt="Portrait of Ababil Mustaqim"
+        class="h-24 w-24 rounded-3xl object-cover object-[70%_center] ring-1 ring-sand-200 transition-all duration-300 ease-spring group-hover:scale-[1.03] group-hover:shadow-lift group-hover:ring-emerald-300 dark:ring-sand-700 dark:group-hover:ring-emerald-700 sm:h-40 sm:w-40"
+        width="160"
+        height="160"
+    />
+</button>
+
+<script>
+    import type JSConfetti from 'js-confetti';
+
+    let jsConfetti: JSConfetti | null = null;
+    let confettiCounter = 0;
+
+    async function launchConfetti(): Promise<void> {
+        if (!jsConfetti) {
+            const { default: JSConfettiClass } = await import('js-confetti');
+            jsConfetti = new JSConfettiClass();
+        }
+
+        if (confettiCounter >= 3) return;
+
+        confettiCounter++;
+        jsConfetti.addConfetti({ confettiRadius: 7, confettiNumber: 75 }).then(() => {
+            confettiCounter--;
+        });
+    }
+
+    document.querySelectorAll('[data-confetti-button]').forEach((button) => {
+        button.addEventListener('click', () => {
+            void launchConfetti();
+        });
+    });
+</script>

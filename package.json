@@ -23,6 +23,7 @@
     "astro": "^5.18.2",
     "astro-icon": "^1.2.0",
     "isomorphic-dompurify": "^3.19",
+    "js-confetti": "^0.12.0",
     "marked": "^18"
   },
   "devDependencies": {
