@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { fetchReadme, renderReadme } from '../../lib/readme';
 import projectsData from '../../content/projects.json';
+import { OG_IMAGE } from '../../lib/seo';
 
 interface ProjectRecord {
     id: number;
@@ -61,6 +62,8 @@ const description = (project.content_en || `Details for ${project.name}`).slice(
 ---
 
 <BaseLayout
+    path={`/projects/${slug}`}
+    ogImage={project.image ?? OG_IMAGE.url}
     title={title}
     description={description}
     ogTitle={`${project.name} — Ababil Mustaqim`}
