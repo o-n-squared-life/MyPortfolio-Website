@@ -251,7 +251,7 @@ import Icon from './Icon.astro';
             const response = await fetch('/api/now-playing');
             const data = (await response.json()) as NowPlayingResponse;
             lastFetchTime = Date.now();
-            if (data.error) {
+            if ('error' in data && data.error) {
                 show('error');
             } else if (data.isPlaying) {
                 nowPlaying = data as SpotifyNowPlaying;
