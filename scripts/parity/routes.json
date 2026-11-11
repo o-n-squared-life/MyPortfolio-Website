@@ -1,0 +1,19 @@
+{
+  "base": "http://localhost:4321",
+  "routes": [
+    "/",
+    "/resume",
+    "/privacy",
+    "/closed",
+    "/projects/accountant-software",
+    "/projects/blog-website-with-astro",
+    "/projects/flappy-bird-game",
+    "/projects/linux-on-web",
+    "/projects/news-portal-website",
+    "/projects/notepad-app",
+    "/projects/payment-gateway-landing-pages",
+    "/projects/portfolio-website",
+    "/projects/selera-rasa-sunda",
+    { "path": "/404.html", "kind": "404-file", "marker": "Back home" }
+  ]
+}
