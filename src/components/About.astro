@@ -1,6 +1,9 @@
 ---
 import Section from './Section.astro';
 import Icon from './Icon.astro';
+import { getAggregateStats } from '../lib/stats';
+
+const stats = await getAggregateStats();
 ---
 
 <Section anchor="about" kicker="About" title="A bit about me">
@@ -37,6 +40,14 @@ import Icon from './Icon.astro';
                 class="h-4 w-4 transition-transform duration-200"
             />
         </button>
+    </div>
+
+    <div class="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm text-sand-600 dark:text-sand-400">
+        <span><strong class="font-mono text-sand-900 dark:text-sand-100">{stats.projects}</strong> projects</span>
+        <span><strong class="font-mono text-sand-900 dark:text-sand-100">{stats.skills}</strong> skills</span>
+        <span><strong class="font-mono text-sand-900 dark:text-sand-100">{stats.experiences}</strong> experiences</span>
+        <span><strong class="font-mono text-sand-900 dark:text-sand-100">{stats.education}</strong> education</span>
+        <span><strong class="font-mono text-sand-900 dark:text-sand-100">{stats.certifications}</strong> certifications</span>
     </div>
 </Section>
 
