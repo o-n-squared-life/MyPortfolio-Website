@@ -1,7 +1,77 @@
 ---
 import Section from './Section.astro';
 import Card from './Card.astro';
-import Skeleton from './Skeleton.astro';
+import Icon from './Icon.astro';
+import { getWakatimeStats, type Language, type WakatimeStats } from '../lib/wakatime';
+
+
+const zeroValue: WakatimeStats['data'] = {
+    languages: [],
+    human_readable_total: '0h 0m',
+    human_readable_daily_average: '0h 0m',
+    days_including_holidays: 0,
+    best_day: null,
+};
+
+const stats = await getWakatimeStats();
+const data = stats?.data ?? zeroValue;
+
+// Build time stands in for the Nuxt client-side "last updated" clock.
+const lastUpdated = new Date().toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+});
+
+const formatTime = (seconds: number) => {
+    if (typeof seconds !== 'number' || isNaN(seconds) || seconds < 0) return '0h 0m';
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    return `${hours}h ${minutes}m`;
+};
+
+const getLanguageColor = (language: string) => {
+    const colors: Record<string, string> = {
+        JavaScript: 'bg-yellow-500',
+        TypeScript: 'bg-blue-600',
+        Python: 'bg-blue-500',
+        PHP: 'bg-violet-500',
+        Vue: 'bg-emerald-500',
+        HTML: 'bg-orange-600',
+        CSS: 'bg-sky-400',
+        Java: 'bg-red-600',
+        Markdown: 'bg-sand-500',
+        JSON: 'bg-sand-400',
+        Go: 'bg-cyan-500',
+        Ruby: 'bg-red-500',
+        Rust: 'bg-orange-700',
+        Kotlin: 'bg-orange-500',
+        Swift: 'bg-orange-600',
+        Dart: 'bg-sky-400',
+    };
+    return colors[language] || 'bg-sand-400';
+};
+
+const formattedBestDay = (() => {
+    const d = data.best_day?.date;
+    if (!d) return 'N/A';
+    try {
+        return new Date(d).toLocaleDateString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+        });
+    } catch {
+        return 'N/A';
+    }
+})();
+
+const tiles = [
+    { icon: 'tabler:clock', label: 'Last 30 days', value: data.human_readable_total || '0h 0m', suffix: '' },
+    { icon: 'tabler:calendar-time', label: 'Daily average', value: data.human_readable_daily_average || '0h 0m', suffix: '' },
+    { icon: 'tabler:brand-github', label: 'Active days', value: String(data.days_including_holidays ?? 0), suffix: '/30' },
+];
+
+const languages: Language[] = (data.languages || []).slice(0, 5);
 ---
 
 <Section
@@ -11,18 +81,90 @@ import Skeleton from './Skeleton.astro';
     subtitle="Live data from WakaTime over the last 30 days."
 >
     <Card class="w-full overflow-hidden" bodyPadding="p-4 sm:p-5">
-        <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-6">
+            <!-- Stat tiles -->
             <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
-                <Skeleton variant="custom" class="h-16 rounded-lg" />
-                <Skeleton variant="custom" class="h-16 rounded-lg" />
-                <Skeleton variant="custom" class="h-16 rounded-lg" />
+                {tiles.map((tile) => (
+                    <div
+                        class="flex items-center gap-3 rounded-lg border border-sand-100 bg-sand-50 p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft dark:border-sand-800 dark:bg-sand-800/40 sm:p-4"
+                    >
+                        <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                            <Icon name={tile.icon} class="h-5 w-5" />
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-xs text-sand-500 dark:text-sand-400">{tile.label}</h3>
+                            <p class="tnum font-mono text-sm font-semibold text-sand-900 dark:text-sand-100">
+                                {tile.value}{tile.suffix && <span class="text-xs text-sand-400">{tile.suffix}</span>}
+                            </p>
+                        </div>
+                    </div>
+                ))}
             </div>
-            <Skeleton variant="custom" class="h-14 rounded-lg" />
-            <div class="flex flex-col gap-3 pt-1">
-                <Skeleton variant="line" class="h-3" />
-                <Skeleton variant="line" class="h-3" />
-                <Skeleton variant="line" class="h-3" />
-                <Skeleton variant="line" class="h-3" />
+
+            <!-- Best day -->
+            <div class="flex items-center gap-3 rounded-lg border border-sand-100 bg-sand-50 p-4 transition-colors duration-300 hover:bg-sand-100 dark:border-sand-800 dark:bg-sand-800/40 dark:hover:bg-sand-800/60">
+                <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300">
+                    <Icon name="tabler:trending-up" class="h-5 w-5" />
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-sand-600 dark:text-sand-300">Most productive day</h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <p class="tnum font-mono text-base font-semibold text-sand-900 dark:text-sand-100">{formattedBestDay}</p>
+                        {data.best_day?.text && (
+                            <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                                {data.best_day.text}
+                            </span>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Languages -->
+            <div>
+                <div class="mb-4 flex border-b border-sand-200 dark:border-sand-800">
+                    <h3 class="flex items-center border-b-2 border-emerald-500 px-4 py-2 text-sm font-medium text-emerald-700 dark:border-emerald-400 dark:text-emerald-300">
+                        <Icon name="tabler:code" class="mr-1 h-4 w-4" />
+                        Languages
+                    </h3>
+                </div>
+                <div class="flex flex-col gap-3">
+                    {languages.map((language) => (
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <div class={`h-3 w-3 rounded-full ${getLanguageColor(language.name)}`} aria-hidden="true"></div>
+                                    <span class="text-sm font-medium text-sand-800 dark:text-sand-200">{language.name}</span>
+                                </div>
+                                <span class="tnum whitespace-nowrap font-mono text-sm text-sand-700 dark:text-sand-300">
+                                    {language.text || formatTime(language.total_seconds)}
+                                    <span class="text-xs text-sand-400">({(language.percent ?? 0).toFixed(1)}%)</span>
+                                </span>
+                            </div>
+                            <div class="h-2 w-full overflow-hidden rounded-full bg-sand-200/70 dark:bg-sand-800">
+                                <div
+                                    class={`h-full rounded-full transition-all duration-500 ease-out ${getLanguageColor(language.name)}`}
+                                    style={`width: ${language.percent || 0}%;`}
+                                    role="progressbar"
+                                    aria-valuenow={Math.round(language.percent || 0)}
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    aria-label={`${language.name} ${(language.percent ?? 0).toFixed(1)}%`}
+                                >
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                    {languages.length === 0 && (
+                        <div class="py-6 text-center text-sm text-sand-500">
+                            No language data available.
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            <div class="mt-1 border-t border-sand-100 pt-3 text-center text-xs text-sand-400 dark:border-sand-800 dark:text-sand-500">
+                Data from WakaTime · Last updated:
+                <time class="tnum">{lastUpdated}</time>
             </div>
         </div>
     </Card>
