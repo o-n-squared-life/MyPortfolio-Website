@@ -229,3 +229,32 @@
         animation: none;
     }
 }
+
+/* ── NowPlaying animated equalizer bars (NowPlaying.vue scoped styles) ── */
+.music-equalizer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    height: 16px;
+}
+.music-equalizer span {
+    display: block;
+    width: 2px;
+    border-radius: 1px;
+    background: #fff;
+    opacity: 0.9;
+    animation: eq 1.2s infinite ease-in-out;
+}
+.music-equalizer span:nth-child(1) { height: 60%; animation-delay: 0s; }
+.music-equalizer span:nth-child(2) { height: 100%; animation-delay: 0.3s; }
+.music-equalizer span:nth-child(3) { height: 75%; animation-delay: 0.6s; }
+
+@keyframes eq {
+    0%, 100% { height: 15%; }
+    50% { height: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .music-equalizer span { animation: none; }
+}
