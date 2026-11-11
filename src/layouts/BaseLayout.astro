@@ -8,13 +8,14 @@ interface Props {
     noindex?: boolean;
     keywords?: string;
     ogTitle?: string;
+    jsonLd?: string;
     ogDescription?: string;
     path?: string;
     ogImage?: string;
     twitterCard?: string;
 }
 
-const { title, description, noindex = false, keywords, ogTitle, ogDescription, path, ogImage, twitterCard } = Astro.props;
+const { title, description, noindex = false, keywords, ogTitle, ogDescription, path, ogImage, twitterCard, jsonLd } = Astro.props;
 
 const canonicalUrl = path !== undefined ? buildCanonical(path) : undefined;
 const resolvedOgTitle = ogTitle ?? title;
@@ -66,6 +67,8 @@ const resolvedOgImage = ogImage ?? OG_IMAGE.url;
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="icon" href="/favicon.ico" type="image/x-icon" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.json" />
+        {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
         <script is:inline>
             // No-FOUC theme bootstrap — @nuxtjs/color-mode v3 semantics.
             (function () {

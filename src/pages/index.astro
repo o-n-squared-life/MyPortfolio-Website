@@ -11,6 +11,7 @@ import CodingStats from '../components/CodingStats.astro';
 import NowPlaying from '../components/NowPlaying.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
+import { getPersonJsonLd } from '../lib/jsonld';
 ---
 
 <BaseLayout
@@ -20,6 +21,7 @@ import Footer from '../components/Footer.astro';
     ogTitle="Ababil Mustaqim - Backend Developer Portfolio"
     ogDescription="Portfolio of Ababil Mustaqim, an experienced backend developer from Bandung. Specializing in Python, Django, Flask, Node.js, PostgreSQL, and modern backend technologies."
     path="/"
+    jsonLd={getPersonJsonLd()}
 >
     <div class="mx-auto w-full max-w-3xl overflow-x-hidden px-5 pt-14 sm:px-6 md:pt-20">
         <div class="flex flex-col gap-20 md:gap-24">

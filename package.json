@@ -12,6 +12,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
     "@iconify-json/devicon": "^1.2.79",
     "@iconify-json/fa6-brands": "^1.2.6",
     "@iconify-json/logos": "^1.2.19",
