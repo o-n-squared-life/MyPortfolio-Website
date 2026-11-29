@@ -38,3 +38,9 @@ src/data/readme/
 
 .astro
 screenshots/
+.claude/
+.original-images-backup/
+.nuxt/
+.github/workflows/
+.agent/workflows/
+graphify-out/
