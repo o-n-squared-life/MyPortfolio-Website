@@ -2,7 +2,7 @@
 import Section from './Section.astro';
 import Card from './Card.astro';
 import Icon from './Icon.astro';
-import { getWakatimeStats, type Language, type WakatimeStats } from '../lib/wakatime';
+import { getWakatimeStatsWithStatus, type Language, type WakatimeStats } from '../lib/wakatime';
 
 
 const zeroValue: WakatimeStats['data'] = {
@@ -13,7 +13,8 @@ const zeroValue: WakatimeStats['data'] = {
     best_day: null,
 };
 
-const stats = await getWakatimeStats();
+const result = await getWakatimeStatsWithStatus();
+const stats = result.stats;
 const data = stats?.data ?? zeroValue;
 
 // Build time stands in for the Nuxt client-side "last updated" clock.
@@ -157,6 +158,11 @@ const languages: Language[] = (data.languages || []).slice(0, 5);
                     {languages.length === 0 && (
                         <div class="py-6 text-center text-sm text-sand-500">
                             No language data available.
+                            {result.error && (
+                                <p class="mt-2 max-w-md text-xs text-sand-400 dark:text-sand-500">
+                                    {result.error}
+                                </p>
+                            )}
                         </div>
                     )}
                 </div>

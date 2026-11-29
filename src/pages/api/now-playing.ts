@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { getSecret } from 'astro:env/server';
 
 // Runtime endpoint — must be a serverless function even under output:'static'
 export const prerender = false;
@@ -62,9 +63,10 @@ export const GET: APIRoute = async () => {
             return json(cachedResponse as NowPlayingPayload);
         }
 
-        const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
-        const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
-        const REFRESH_TOKEN = process.env.SPOTIFY_REFRESH_TOKEN;
+        // `astro:env/server` reads .env in dev and process.env on Vercel runtime.
+        const CLIENT_ID = getSecret('SPOTIFY_CLIENT_ID');
+        const CLIENT_SECRET = getSecret('SPOTIFY_CLIENT_SECRET');
+        const REFRESH_TOKEN = getSecret('SPOTIFY_REFRESH_TOKEN');
 
         if (!CLIENT_ID || !CLIENT_SECRET || !REFRESH_TOKEN) {
             return json({ error: 'Spotify credentials not configured', isPlaying: false });

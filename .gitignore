@@ -35,3 +35,6 @@ src/data/*.json
 .planning/
 # build-fetched README markdown cache (src/lib/readme.ts)
 src/data/readme/
+
+.astro
+screenshots/
