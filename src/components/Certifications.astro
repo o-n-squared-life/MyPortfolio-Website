@@ -1,0 +1,197 @@
+---
+import { getCollection } from 'astro:content';
+import Section from './Section.astro';
+import Icon from './Icon.astro';
+import Modal from './Modal.astro';
+
+const certifications = await getCollection('certifications');
+
+function topicsOf(skills?: string): string[] {
+    if (!skills) return [];
+    return skills.split('|').map((t) => t.trim()).filter(Boolean);
+}
+
+function providerOf(cert: { icon?: string }): string {
+    if (!cert.icon) return 'Certificate';
+    const raw = cert.icon.split(':')[1] || cert.icon;
+    const name = raw.replace(/^brand-/, '');
+    return name.charAt(0).toUpperCase() + name.slice(1);
+}
+---
+
+<Section
+    anchor="certifications"
+    kicker="Credentials"
+    title="Certifications"
+    subtitle="Courses and credentials I've completed."
+>
+    <!-- Compact grid -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {certifications.map((cert, index) => (
+            <article
+                class="cert-entry group flex cursor-pointer flex-col gap-2.5 rounded-2xl border border-sand-200/80 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-sand-300 hover:shadow-soft focus-visible:ring-2 dark:border-sand-800 dark:bg-sand-900 dark:hover:border-sand-700"
+                style={`--i: ${index}`}
+                role="button"
+                tabindex="0"
+                aria-label={`View details for ${cert.data.title}`}
+                data-cert-open={`cert-modal-${index}`}
+            >
+                <!-- Top: icon + title + date -->
+                <div class="flex flex-wrap items-start gap-3">
+                    <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-sand-100 transition-colors group-hover:bg-emerald-50 dark:bg-sand-800 dark:group-hover:bg-emerald-950/50">
+                        <Icon name={cert.data.icon} class="text-xl" title={cert.data.badge_alt} fallback="tabler:certificate" />
+                    </div>
+
+                    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <h3 class="break-words text-sm font-semibold leading-snug text-sand-900 transition-colors group-hover:text-emerald-700 dark:text-sand-100 dark:group-hover:text-emerald-300">
+                            {cert.data.title}
+                        </h3>
+                        <span class="text-[11px] leading-none text-sand-400 dark:text-sand-500">
+                            {providerOf(cert.data)}
+                        </span>
+                    </div>
+
+                    <span class="tnum flex-shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-sand-100 px-2 py-0.5 font-mono text-[11px] text-sand-400 dark:bg-sand-800 dark:text-sand-500">
+                        <Icon name="tabler:calendar" class="h-3 w-3" />
+                        {cert.data.date}
+                    </span>
+                </div>
+
+                <!-- Clamped description -->
+                {cert.data.description && (
+                    <p class="line-clamp-2 text-xs leading-relaxed text-sand-500 dark:text-sand-400">
+                        {cert.data.description}
+                    </p>
+                )}
+
+                <!-- Footer hint -->
+                <div class="mt-auto flex items-center justify-between gap-3 border-t border-sand-100 pt-2.5 dark:border-sand-800/70">
+                    <span class="inline-flex items-center gap-1 text-[11px] text-sand-400 dark:text-sand-500">
+                        <Icon name="tabler:list-details" class="h-3.5 w-3.5" />
+                        {topicsOf(cert.data.skills).length} topics
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-sand-400 transition-colors group-hover:text-emerald-600 dark:text-sand-500 dark:group-hover:text-emerald-400">
+                        Details
+                        <Icon name="tabler:external-link" class="h-3 w-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </span>
+                </div>
+            </article>
+        ))}
+    </div>
+
+    <!-- Detail modals -->
+    {certifications.map((cert, index) => (
+        <Modal id={`cert-modal-${index}`} width="sm:max-w-lg">
+            <div class="flex items-start justify-between gap-4 pb-4">
+                <div class="flex items-start gap-3">
+                    <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-sand-100 dark:bg-sand-800">
+                        <Icon name={cert.data.icon} class="text-2xl" title={cert.data.badge_alt} fallback="tabler:certificate" />
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="font-display text-base font-semibold leading-snug text-sand-900 dark:text-sand-100">
+                            {cert.data.title}
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sand-500 dark:text-sand-400">
+                            <span class="inline-flex items-center gap-1">
+                                <Icon name="tabler:building-skyscraper" class="h-3.5 w-3.5" />
+                                {providerOf(cert.data)}
+                            </span>
+                            <span class="tnum inline-flex items-center gap-1 font-mono">
+                                <Icon name="tabler:calendar" class="h-3.5 w-3.5" />
+                                {cert.data.date}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    data-modal-close={`cert-modal-${index}`}
+                    class="rounded-lg p-1 text-sand-400 transition-colors hover:bg-sand-100 hover:text-sand-600 dark:hover:bg-sand-800 dark:hover:text-sand-300"
+                    aria-label="Close details"
+                >
+                    <Icon name="tabler:x" class="h-5 w-5" />
+                </button>
+            </div>
+
+            {cert.data.description && (
+                <p class="text-sm leading-relaxed text-sand-600 dark:text-sand-300">
+                    {cert.data.description}
+                </p>
+            )}
+
+            {topicsOf(cert.data.skills).length > 0 && (
+                <div class="mt-5">
+                    <p class="mb-2.5 text-xs font-medium uppercase tracking-wide text-sand-400 dark:text-sand-500">
+                        Topics covered
+                    </p>
+                    <div class="flex flex-wrap gap-1.5">
+                        {topicsOf(cert.data.skills).map((topic) => (
+                            <span
+                                class="rounded-md bg-sand-100 px-2.5 py-1 text-xs leading-none text-sand-700 dark:bg-sand-800 dark:text-sand-300"
+                            >
+                                {topic}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            <div class="mt-6 flex flex-col gap-3">
+                <a
+                    href={cert.data.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-sand-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-sand-700 dark:bg-sand-100 dark:text-sand-900 dark:hover:bg-white"
+                >
+                    View certificate
+                    <Icon name="tabler:external-link" class="h-4 w-4" />
+                </a>
+            </div>
+        </Modal>
+    ))}
+</Section>
+
+<style>
+    .cert-entry {
+        animation: certEntry 0.45s ease-out both;
+        animation-delay: calc(var(--i, 0) * 70ms);
+    }
+    @keyframes certEntry {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .cert-entry {
+            animation: none;
+        }
+    }
+</style>
+
+<script is:inline>
+    (function () {
+        var section = document.getElementById('certifications');
+        if (!section) return;
+        section.addEventListener('click', function (e) {
+            var el = e.target;
+            if (!(el instanceof HTMLElement)) return;
+            var trigger = el.closest('[data-cert-open]');
+            if (!trigger) return;
+            var dialog = document.getElementById(trigger.getAttribute('data-cert-open'));
+            if (dialog instanceof HTMLDialogElement) dialog.showModal();
+        });
+        section.addEventListener('keydown', function (e) {
+            var el = e.target;
+            if (!(el instanceof HTMLElement) || !el.hasAttribute('data-cert-open')) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                el.click();
+            }
+        });
+    })();
+</script>

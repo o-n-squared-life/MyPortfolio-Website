@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>404 — Ababil Mustaqim</title>
+        <meta name="theme-color" content="#0f172a" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Outfit:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        />
+        <link rel="preconnect" href="https://api.github.com" />
+        <link rel="dns-prefetch" href="https://i.scdn.co" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <script is:inline>
+            (function () {
+                var preference = localStorage.getItem('nuxt-color-mode');
+                if (preference !== 'dark' && preference !== 'light') preference = 'system';
+                var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+                function systemDark() {
+                    return !!media && media.media !== 'not all' && media.matches;
+                }
+                function resolve() {
+                    return preference === 'system' ? (systemDark() ? 'dark' : 'light') : preference;
+                }
+                function apply(mode) {
+                    var el = document.documentElement;
+                    el.classList.remove('dark', 'light');
+                    el.classList.add(mode);
+                }
+                apply(resolve());
+                if (media && media.addEventListener) {
+                    media.addEventListener('change', function () {
+                        if (preference === 'system') apply(resolve());
+                    });
+                }
+            })();
+        </script>
+    </head>
+    <body>
+        <div class="grain ambient flex min-h-dvh items-center justify-center bg-sand-50 px-5 dark:bg-sand-950">
+            <div class="flex max-w-md flex-col items-center text-center">
+                <p class="tnum font-mono text-sm font-medium tracking-widest text-emerald-600 dark:text-emerald-400">
+                    404
+                </p>
+                <h1 class="mt-3 font-display text-4xl font-semibold tracking-tight text-sand-900 dark:text-sand-100 sm:text-5xl">
+                    Page not found
+                </h1>
+                <p class="mt-4 text-[0.95rem] leading-relaxed text-sand-600 dark:text-sand-400">
+                    The page you're looking for doesn't exist — it may have been moved, or the link is broken.
+                </p>
+                <a
+                    href="/"
+                    class="mt-8 inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition-all duration-200 ease-spring hover:-translate-y-0.5 hover:bg-emerald-700 active:scale-[0.98] dark:bg-emerald-500 dark:hover:bg-emerald-600"
+                >
+                    Back home
+                </a>
+            </div>
+        </div>
+    </body>
+</html>

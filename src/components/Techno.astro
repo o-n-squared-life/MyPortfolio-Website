@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+    techno: string;
+}
+
+const { techno } = Astro.props;
+---
+
+<span class="rounded-md flex flex-row items-center text-xs">
+    <span class="mr-2">• {techno}</span>
+    <Icon name={techno} class="w-6 h-6" fallback="tabler:code" />
+</span>

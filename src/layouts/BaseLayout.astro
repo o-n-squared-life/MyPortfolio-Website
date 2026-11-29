@@ -1,0 +1,108 @@
+---
+import { AUTHOR, OG_IMAGE, OG_SITE_NAME, buildCanonical } from '../lib/seo';
+import '../styles/global.css';
+
+interface Props {
+    title: string;
+    description: string;
+    noindex?: boolean;
+    keywords?: string;
+    ogTitle?: string;
+    jsonLd?: string;
+    ogDescription?: string;
+    path?: string;
+    ogImage?: string;
+    twitterCard?: string;
+}
+
+const { title, description, noindex = false, keywords, ogTitle, ogDescription, path, ogImage, twitterCard, jsonLd } = Astro.props;
+
+const canonicalUrl = path !== undefined ? buildCanonical(path) : undefined;
+const resolvedOgTitle = ogTitle ?? title;
+const resolvedOgDescription = ogDescription ?? description;
+const resolvedOgImage = ogImage ?? OG_IMAGE.url;
+
+---
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+        <meta name="author" content={AUTHOR} />
+        <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+        {keywords && <meta name="keywords" content={keywords} />}
+        <meta property="og:title" content={resolvedOgTitle} />
+        <meta property="og:description" content={resolvedOgDescription} />
+        <meta property="og:type" content="website" />
+        {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+        <meta property="og:image" content={resolvedOgImage} />
+        <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+        <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+        <meta property="og:image:alt" content={OG_IMAGE.alt} />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:site_name" content={OG_SITE_NAME} />
+        <meta name="twitter:card" content={twitterCard ?? 'summary_large_image'} />
+        <meta name="twitter:title" content={resolvedOgTitle} />
+        <meta name="twitter:description" content={resolvedOgDescription} />
+        <meta name="twitter:image" content={resolvedOgImage} />
+        <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
+        <meta name="theme-color" content="#0f172a" />
+        <!-- Fonts: Fraunces (display serif), Outfit (sans), JetBrains Mono -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Outfit:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        />
+        <!-- Preconnect to external API providers to reduce DNS/TLS latency -->
+        <link rel="preconnect" href="https://api.spotify.com" />
+        <link rel="preconnect" href="https://accounts.spotify.com" />
+        <link rel="preconnect" href="https://wakatime.com" />
+        <link rel="preconnect" href="https://api.github.com" />
+        <link rel="dns-prefetch" href="https://i.scdn.co" />
+        <!-- Favicons -->
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.json" />
+        {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+        <script is:inline>
+            // No-FOUC theme bootstrap — @nuxtjs/color-mode v3 semantics.
+            (function () {
+                var preference = localStorage.getItem('nuxt-color-mode');
+                if (preference !== 'dark' && preference !== 'light') preference = 'system';
+                var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+                function systemDark() {
+                    return !!media && media.media !== 'not all' && media.matches;
+                }
+                function resolve() {
+                    return preference === 'system' ? (systemDark() ? 'dark' : 'light') : preference;
+                }
+                function apply(mode) {
+                    var el = document.documentElement;
+                    el.classList.remove('dark', 'light');
+                    el.classList.add(mode);
+                }
+                apply(resolve());
+                if (media && media.addEventListener) {
+                    media.addEventListener('change', function () {
+                        if (preference === 'system') apply(resolve());
+                    });
+                }
+            })();
+        </script>
+    </head>
+    <body>
+        <div class="grain ambient min-h-screen bg-sand-50 dark:bg-sand-950">
+            <a href="#main" class="skip-link">Skip to content</a>
+            <slot name="header" />
+            <main id="main">
+                <slot />
+            </main>
+            <slot name="footer" />
+        </div>
+    </body>
+</html>

@@ -1,0 +1,267 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { fetchReadme, renderReadme } from '../../lib/readme';
+import projectsData from '../../content/projects.json';
+import { OG_IMAGE } from '../../lib/seo';
+
+interface ProjectRecord {
+    id: number;
+    slug?: string;
+    name: string;
+    link: string;
+    repo_link: string;
+    date: string;
+    image?: string;
+    technos: string[];
+    type: string[];
+    content_en?: string | null;
+}
+
+export function getStaticPaths() {
+    const projects = projectsData as ProjectRecord[];
+    return projects.map((project) => {
+        if (!project.slug || project.slug === '') {
+            throw new Error(`Project id=${project.id} has no slug; slug set must match Phase 2`);
+        }
+        return { params: { slug: project.slug } };
+    });
+}
+
+const projects = projectsData as ProjectRecord[];
+const { slug } = Astro.params;
+const project = projects.find((p) => p.slug === slug) ?? null;
+if (!project) throw new Error(`Unknown project slug: ${slug}`);
+
+const hasLivePreview =
+    !!project.link && project.link.trim() !== '' && project.link !== '#';
+const isClosedSource =
+    !project.repo_link || project.repo_link.startsWith('closed');
+const repoLink = isClosedSource ? null : project.repo_link;
+
+const markdown = await fetchReadme(project.slug!, project.repo_link);
+const readmeHtml = markdown ? renderReadme(markdown) : null;
+const localBody = project.content_en || '';
+
+const showImage = !!project.image && project.image.startsWith('http');
+const initials = (project.name || '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+let placeholderHash = 0;
+for (let i = 0; i < project.name.length; i++) {
+    placeholderHash = project.name.charCodeAt(i) + ((placeholderHash << 5) - placeholderHash);
+}
+const placeholderHue = Math.abs(placeholderHash) % 360;
+
+const title = `${project.name} — Projects`;
+const description = (project.content_en || `Details for ${project.name}`).slice(0, 155);
+---
+
+<BaseLayout
+    path={`/projects/${slug}`}
+    ogImage={project.image ?? OG_IMAGE.url}
+    title={title}
+    description={description}
+    ogTitle={`${project.name} — Ababil Mustaqim`}
+    ogDescription={project.content_en || undefined}
+>
+    <div class="mx-auto max-w-3xl overflow-x-hidden px-5 py-10 sm:py-14">
+        <article>
+            <!-- Top bar -->
+            <div class="flex items-center justify-between">
+                <a
+                    href="/#projects"
+                    class="group inline-flex items-center gap-1.5 text-sm font-medium text-sand-500 transition-colors hover:text-sand-900 dark:text-sand-400 dark:hover:text-sand-100"
+                >
+                    <Icon name="tabler:arrow-left" class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                    Back to projects
+                </a>
+                <button
+                    type="button"
+                    data-theme-toggle
+                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-sand-200 text-sand-500 transition-colors hover:bg-sand-100 dark:border-sand-700 dark:text-sand-400 dark:hover:bg-sand-800"
+                    aria-label="Switch to dark mode"
+                >
+                    <span class="hidden dark:inline"><Icon name="tabler:sun" class="h-4 w-4" /></span>
+                    <span class="inline dark:hidden"><Icon name="tabler:moon" class="h-4 w-4" /></span>
+                </button>
+            </div>
+
+            <!-- Header -->
+            <header class="mt-7">
+                <div class="flex items-center gap-2.5 text-xs text-sand-500 dark:text-sand-400">
+                    <span class="tnum inline-flex items-center gap-1 font-mono">
+                        <Icon name="tabler:calendar" class="h-3.5 w-3.5" />
+                        {project.date}
+                    </span>
+                    <span class="text-sand-300 dark:text-sand-600">·</span>
+                    <span
+                        class={`rounded-full px-2 py-0.5 font-medium ${
+                            isClosedSource
+                                ? 'bg-sand-100 text-sand-500 dark:bg-sand-800 dark:text-sand-400'
+                                : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        }`}
+                    >
+                        {isClosedSource ? 'Closed source' : 'Open source'}
+                    </span>
+                </div>
+
+                <h1
+                    class="mt-3 font-display text-[2rem] font-semibold leading-[1.15] tracking-tightest text-sand-900 dark:text-sand-100 sm:text-4xl"
+                >
+                    {project.name}
+                </h1>
+
+                {
+                    localBody && (
+                        <p class="mt-3 max-w-prose text-[0.95rem] leading-relaxed text-sand-500 dark:text-sand-400">
+                            {localBody}
+                        </p>
+                    )
+                }
+
+                {project.technos?.length && (
+ <div class="mt-4 flex flex-wrap gap-1.5">
+                    {project.technos.map((tech) => (
+                        <span class="rounded-md bg-sand-100 px-2 py-0.5 text-xs text-sand-600 dark:bg-sand-800 dark:text-sand-300">
+                            {tech}
+                        </span>
+                    ))}
+                </div>
+                )}
+
+                <div class="mt-5 flex flex-wrap items-center gap-2.5">
+                    {
+                        hasLivePreview && (
+                            <a
+                                href={project.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-sand-900 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-sand-700 active:scale-[0.98] dark:bg-sand-100 dark:text-sand-900 dark:hover:bg-sand-300"
+                            >
+                                <Icon name="tabler:external-link" class="h-4 w-4" />
+                                Visit live site
+                            </a>
+                        )
+                    }
+                    {
+                        repoLink && (
+                            <a
+                                href={repoLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-sand-200 px-4 py-2 text-sm font-medium text-sand-700 transition-colors duration-200 hover:bg-sand-50 active:scale-[0.98] dark:border-sand-700 dark:text-sand-300 dark:hover:bg-sand-800"
+                            >
+                                <Icon name="tabler:brand-github" class="h-4 w-4" />
+                                View source
+                            </a>
+                        )
+                    }
+                    {
+                        isClosedSource && (
+                            <span class="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-sand-300 px-4 py-2 text-sm font-medium text-sand-400 dark:border-sand-700 dark:text-sand-500">
+                                <Icon name="tabler:lock" class="h-4 w-4" />
+                                Source private
+                            </span>
+                        )
+                    }
+                </div>
+            </header>
+
+            <!-- Hero media -->
+            <figure class="mt-8 overflow-hidden rounded-2xl border border-sand-200/80 dark:border-sand-800">
+                {
+                    showImage ? (
+                        <img
+                            src={project.image}
+                            alt={project.name}
+                            width="1200"
+                            height="675"
+                            loading="lazy"
+                            class="aspect-[16/9] w-full object-cover"
+                        />
+                    ) : (
+                        <div
+                            class="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden"
+                            style={`background-color: hsl(${placeholderHue} 30% 92%)`}
+                        >
+                            <svg class="absolute inset-0 h-full w-full opacity-[0.12]" aria-hidden="true">
+                                <defs>
+                                    <pattern id="hero-dots" x="0" y="0" width="22" height="22" patternUnits="userSpaceOnUse">
+                                        <circle cx="2" cy="2" r="1.4" fill={`hsl(${placeholderHue} 40% 30%)`} />
+                                    </pattern>
+                                </defs>
+                                <rect width="100%" height="100%" fill="url(#hero-dots)" />
+                            </svg>
+                            <span
+                                class="select-none font-display text-8xl font-bold leading-none tracking-tighter"
+                                style={`color: hsl(${placeholderHue} 35% 30% / 0.18)`}
+                                aria-hidden="true"
+                            >
+                                {initials}
+                            </span>
+                        </div>
+                    )
+                }
+            </figure>
+
+            <!-- Body -->
+            <div class="mt-10">
+                <p class="mb-4 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-sand-400 dark:text-sand-500">
+                    <Icon name="tabler:file-text" class="h-3.5 w-3.5" />
+                    {readmeHtml ? 'From the repository README' : 'About this project'}
+                </p>
+
+                {
+                    readmeHtml ? (
+                        <div class="readme-body" set:html={readmeHtml} />
+                    ) : (
+                        <div class="max-w-prose">
+                            <p class="text-[0.95rem] leading-relaxed text-sand-600 dark:text-sand-300">
+                                {localBody}
+                            </p>
+                            {isClosedSource && (
+                                <p class="mt-4 rounded-xl border border-sand-200 bg-sand-50 px-4 py-3 text-sm text-sand-500 dark:border-sand-800 dark:bg-sand-900/60 dark:text-sand-400">
+                                    The source code for this project is private, so there is no public README to display.
+                                </p>
+                            )}
+                        </div>
+                    )
+                }
+            </div>
+
+            <!-- Footer nav -->
+            <div class="mt-14 border-t border-sand-200 pt-6 dark:border-sand-800">
+                <a
+                    href="/#projects"
+                    class="group inline-flex items-center gap-1.5 text-sm font-medium text-sand-500 transition-colors hover:text-sand-900 dark:text-sand-400 dark:hover:text-sand-100"
+                >
+                    <Icon name="tabler:arrow-left" class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                    Back to all projects
+                </a>
+            </div>
+        </article>
+    </div>
+</BaseLayout>
+
+<script>
+    // Standalone theme toggle (detail page is a bare layout — no site Header).
+    document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
+        if (!(toggle instanceof HTMLElement)) return;
+        toggle.addEventListener('click', () => {
+            const el = document.documentElement;
+            const dark = el.classList.contains('dark');
+            localStorage.setItem('nuxt-color-mode', dark ? 'light' : 'dark');
+            el.classList.remove('dark', 'light');
+            el.classList.add(dark ? 'light' : 'dark');
+            toggle.setAttribute(
+                'aria-label',
+                dark ? 'Switch to dark mode' : 'Switch to light mode',
+            );
+        });
+    });
+</script>

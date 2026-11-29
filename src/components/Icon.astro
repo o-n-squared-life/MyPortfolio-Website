@@ -1,0 +1,67 @@
+---
+import { Icon } from 'astro-icon/components';
+// @ts-ignore virtual module provided by the astro-icon vite plugin
+import icons from 'virtual:astro-icon';
+
+interface Props {
+    /** Icon name: colon form ('tabler:code'), slash form ('tabler/code'),
+        or Tailwind class form ('i-tabler-code', 'i-logos-javascript'). */
+    name: string;
+    class?: string;
+    title?: string;
+    ariaHidden?: boolean;
+    ariaLabel?: string;
+    /** Rendered when `name` cannot be resolved (mirrors techno.vue's 'i-tabler-code' fallback). */
+    fallback?: string;
+}
+const {
+    name,
+    class: className,
+    title,
+    ariaHidden = true,
+    ariaLabel,
+    fallback = 'tabler:code',
+} = Astro.props;
+
+// Collections configured in astro.config.mjs (icon plugin `include` keys).
+const collections = ['skill-icons', 'material-icon-theme', 'simple-icons', 'fa6-brands', 'tabler', 'logos', 'devicon'];
+
+const iconMap = icons as Record<string, { icons?: Record<string, unknown>; aliases?: Record<string, unknown> }>;
+
+/**
+ * Normalize an icon name to astro-icon's 'collection:name' form.
+ * - 'tabler:code'   → 'tabler:code'
+ * - 'tabler/code'   → 'tabler:code'
+ * - 'i-tabler-code' → 'tabler:code'
+ * - 'i-logos-javascript' → 'logos:javascript'
+ */
+function normalize(raw: string): string | null {
+    let name = raw.trim();
+    if (name.startsWith('i-')) name = name.slice(2);
+
+    if (name.includes(':')) return name;
+    if (name.includes('/')) {
+        const [set, ...rest] = name.split('/');
+        return rest.length ? `${set}:${rest.join('-')}` : null;
+    }
+    for (const set of collections) {
+        if (name.startsWith(`${set}-`)) {
+            return `${set}:${name.slice(set.length + 1)}`;
+        }
+    }
+    return null;
+}
+
+function exists(name: string | null): name is string {
+    if (!name) return false;
+    const [set, icon] = name.split(':');
+    const collection = iconMap[set];
+    if (!collection) return false;
+    return Boolean(collection.icons?.[icon] ?? collection.aliases?.[icon]);
+}
+
+const resolved = normalize(name);
+const iconName = exists(resolved) ? resolved : fallback;
+---
+
+<Icon name={iconName} class={className} aria-hidden={ariaHidden} aria-label={ariaLabel} title={title} />

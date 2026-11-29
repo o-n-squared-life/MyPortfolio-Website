@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Section from './Section.astro';
+import Timeline, { type TimelineItem } from './Timeline.astro';
+
+const education = await getCollection('education');
+
+const items: TimelineItem[] = education.map((edu) => ({
+    id: String(edu.id),
+    title: edu.data.institution,
+    url: edu.data.website || undefined,
+    role: edu.data.degree,
+    location: edu.data.location,
+    period: { start: edu.data.start_date, end: edu.data.end_date },
+    description: edu.data.content_en ?? '',
+}));
+---
+
+<Section
+    anchor="education"
+    kicker="Background"
+    title="Education"
+    subtitle="Where I studied and what I focused on."
+>
+    <Timeline items={items} icon="school" />
+</Section>

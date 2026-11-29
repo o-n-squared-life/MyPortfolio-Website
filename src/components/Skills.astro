@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import Section from './Section.astro';
+import Icon from './Icon.astro';
+
+const skills = await getCollection('skills');
+
+const technoTypes = ['language', 'framework', 'library', 'database', 'development-tool', 'devops', 'CMS'] as const;
+const technoTypesLabels: Record<string, string> = {
+    language: 'Language',
+    framework: 'Framework',
+    library: 'Library',
+    database: 'Database',
+    'development-tool': 'Development Tool',
+    devops: 'DevOps',
+    CMS: 'CMS',
+};
+
+const currentFilter = 'language';
+---
+
+<Section
+    anchor="technologies"
+    kicker="Stack"
+    title="Skills"
+    subtitle="Languages, frameworks, and tools I work with."
+>
+    <!-- Filter tabs -->
+    <div
+        class="flex w-fit flex-wrap gap-1 rounded-xl bg-sand-100 p-1 dark:bg-sand-800/60"
+        role="tablist"
+        aria-label="Filter skills by type"
+        data-skills-tabs
+    >
+        {technoTypes.map((type) => (
+            <button
+                type="button"
+                role="tab"
+                data-filter={type}
+                aria-selected={type === currentFilter ? 'true' : 'false'}
+                class="rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200"
+                class:list={
+                    type === currentFilter
+                        ? 'bg-white text-sand-900 shadow-soft dark:bg-sand-700 dark:text-sand-100'
+                        : 'text-sand-500 hover:text-sand-700 dark:text-sand-400 dark:hover:text-sand-200'
+                }
+            >
+                {technoTypesLabels[type]}
+            </button>
+        ))}
+    </div>
+
+    <!-- Grid -->
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4" data-skills-grid>
+        {skills.map((skill) => (
+            <a
+                href={skill.data.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={skill.data.title}
+                class:list={[
+                    'group flex flex-col items-center gap-2 rounded-xl border border-sand-200 bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-sand-300 hover:shadow-soft dark:border-sand-800 dark:bg-sand-900 dark:hover:border-sand-700',
+                    skill.data.type !== currentFilter && 'hidden',
+                ]}
+                data-type={skill.data.type}
+            >
+                <div class="flex h-10 items-center justify-center">
+                    <Icon name={skill.data.icon} class="text-3xl transition-transform duration-300 group-hover:scale-110" fallback="tabler:code" />
+                </div>
+                <p class="text-center text-xs font-medium text-sand-700 dark:text-sand-300">
+                    {skill.data.title}
+                </p>
+            </a>
+        ))}
+    </div>
+
+    <!-- Show more (mobile only) -->
+    <div class="sm:hidden" data-skills-show hidden>
+        <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-emerald-600 transition-colors duration-200 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+            data-skills-toggle
+        >
+            <span data-skills-label>Show all</span>
+            <Icon name="tabler:chevron-down" class="h-4 w-4" />
+        </button>
+    </div>
+
+    <script is:inline>
+        (function () {
+            var section = document.getElementById('technologies');
+            if (!section) return;
+            var grid = section.querySelector('[data-skills-grid]');
+            var tabs = section.querySelectorAll('[data-skills-tabs] button');
+            var showWrap = section.querySelector('[data-skills-show]');
+            var toggle = section.querySelector('[data-skills-toggle]');
+            var label = section.querySelector('[data-skills-label]');
+            var MOBILE_VISIBLE = 4;
+            var expanded = false;
+
+            function isMobile() {
+                return window.matchMedia('(max-width: 639px)').matches;
+            }
+            var current = 'language';
+            function applyVisibility() {
+                var i = 0;
+                grid.querySelectorAll('a[data-type]').forEach(function (c) {
+                    var match = c.getAttribute('data-type') === current;
+                    var beyond = i >= MOBILE_VISIBLE;
+                    c.hidden = !match;
+                    c.classList.toggle('hidden', !match || (beyond && isMobile() && !expanded));
+                    c.classList.toggle('flex', !(beyond && isMobile() && !expanded));
+                    if (match) i++;
+                });
+                showWrap.toggleAttribute('hidden', i <= MOBILE_VISIBLE);
+            }
+            toggle.addEventListener('click', function () {
+                expanded = !expanded;
+                label.textContent = expanded ? 'Show less' : 'Show all';
+                applyVisibility();
+            });
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    expanded = false;
+                    label.textContent = 'Show all';
+                    tabs.forEach(function (t) {
+                        t.setAttribute('aria-selected', String(t === tab));
+                        t.className = 'rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 ' +
+                            (t === tab
+                                ? 'bg-white text-sand-900 shadow-soft dark:bg-sand-700 dark:text-sand-100'
+                                : 'text-sand-500 hover:text-sand-700 dark:text-sand-400 dark:hover:text-sand-200');
+                    });
+                    current = tab.getAttribute('data-filter');
+                    applyVisibility();
+                });
+            });
+
+            // initial: apply mobile hide to the default Language filter
+            applyVisibility();
+        })();
+    </script>
+</Section>

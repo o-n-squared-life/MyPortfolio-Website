@@ -21,4 +21,4 @@ Disallow: /closed
 Disallow: /api/
 
 # Sitemap location
-Sitemap: https://your-domain.com/sitemap.xml
+Sitemap: https://ababil.is-not-a.dev/sitemap-index.xml

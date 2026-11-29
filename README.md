@@ -1,91 +1,106 @@
-# Ababil Mustaqim - Portfolio Website
+# Portfolio Website | Ababil Mustaqim
 
-A personal portfolio site built with Nuxt 3 and Vue 3. It presents projects, work history, education, certifications, skills, coding activity, and a way to get in touch. The site URL configured in the source is [ababil.is-not-a.dev](https://ababil.is-not-a.dev).
+A modern, responsive portfolio website built with [Astro](https://astro.build) to showcase my projects, skills, and experience as a Backend Developer from Bandung, Indonesia.
 
-The front end uses Nuxt UI and Tailwind CSS, with Nuxt Image for optimized pictures and the sitemap module for SEO. Content is served from local JSON files, and runtime integrations are Nitro API routes under `server/api/`.
+<div align="center">
+  <img src="https://img.shields.io/badge/Astro-5-BC52EE?style=for-the-badge&logo=astro&logoColor=white" alt="Astro 5" />
+  <img src="https://img.shields.io/badge/TailwindCSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
+</div>
 
-## Features
-
-- A single-page home view assembled from sections for an introduction, projects, experience, education, certifications, skills, coding stats, music, and contact. The portrait launches a confetti effect, and a toggle switches between light and dark themes.
-- Projects can be filtered by type and by technology. Each project opens a detail page at `/projects/:slug`, which loads the repository README from GitHub and falls back to local content when that request fails.
-- A Spotify card shows the current track with progress, a GitHub calendar shows contributions, and a WakaTime panel shows recent coding time and language breakdowns.
-- The contact form validates input with Zod and posts to Formspark. Social and email links are listed alongside it.
-- Separate pages handle the resume, privacy notes, and a client-only `/closed` route. The resume page embeds a PDF from an environment variable and shows a fallback message when none is configured.
-- SEO setup includes meta tags, canonical URLs, JSON-LD, Open Graph data, an Open Graph image, a generated sitemap, and cache rules for the home page, project pages, and several API routes.
+![Portfolio Screenshot](screenshots/astro/home-desktop-light.png)
 
 > [!NOTE]
-> Portfolio content comes from JSON files in `data/`. There is no CMS, admin panel, authentication, or database in the current code, so content changes are made by editing those files.
+> This site was originally built with [Nuxt 3](https://nuxt.com) (see the [old repository](https://github.com/zuckdorsey/MyPortfolio-Website)). It has been fully rewritten in Astro while keeping feature and visual parity with the Nuxt original.
 
-## Getting started
+## 🚀 Live Demo
 
-The project uses Bun. The lockfile, Dockerfile, and deployment workflow all use it.
+Visit the live portfolio at: [https://ababil.is-not-a.dev](https://ababil.is-not-a.dev)
 
-```bash
-bun install
-bun run dev
+## ✨ Features
+
+- **Responsive Design** - Optimized for mobile, tablet, and desktop
+- **Dark Mode** - Toggle between light and dark themes
+- **Project Showcase** - Project portfolio with dedicated detail pages and tech stack tags
+- **Spotify Integration** - Real-time "now playing" widget via a serverless endpoint
+- **Coding Stats** - Live WakaTime stats and GitHub contribution activity
+- **Skills & Experience** - Organized display of technical skills, work history, education, and certifications
+- **SEO Optimized** - Meta tags, JSON-LD structured data, and sitemap
+- **JSON-Driven Content** - Typed Astro content collections for easy updates
+
+## 🔨 Why the Rewrite from Nuxt?
+
+The original Nuxt 3 site worked well, but most of its pages were static content. Moving to Astro brings:
+
+- **Simpler architecture** - No Vue/Nitro runtime for pages that never needed it; the site is statically rendered, with only two small serverless endpoints left (`now-playing` and stats)
+- **Faster builds and loads** - Zero-JS HTML by default, with islands only where interactivity is needed
+- **Less dependencies** - Tailwind and hand-written components replace the Nuxt UI library
+- **Same look and feel** - Visual and feature parity was a hard requirement, not a nice-to-have
+
+## 🛠️ Tech Stack
+
+- **[Astro 5](https://astro.build/)** - Static site generator with islands architecture
+- **[Tailwind CSS 4](https://tailwindcss.com/)** - Utility-first CSS framework
+- **[TypeScript](https://www.typescriptlang.org/)** - Typed JavaScript, including content schemas
+- **[Astro Content Collections](https://docs.astro.build/en/guides/content-collections/)** - Typed JSON-driven content
+- **[astro-icon](https://github.com/natemoo-re/astro-icon)** - Icon sets (Tabler, Devicon, Simple Icons, and more)
+- **[@astrojs/vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/)** - Vercel adapter for the runtime endpoints
+
+## 📦 Project Structure
+
+```
+├── public/              # Static files (favicon, manifest, robots.txt)
+├── scripts/             # Build and utility scripts
+├── screenshots/         # Page screenshots (Astro + legacy Nuxt)
+└── src/
+    ├── components/      # Astro components (About, Skills, Projects, ...)
+    ├── content/         # JSON content (projects, skills, experiences, ...)
+    ├── data/            # Cached live data (WakaTime, GitHub)
+    ├── layouts/         # Page layouts
+    ├── lib/             # Helpers (github, wakatime, stats, seo, jsonld)
+    ├── pages/           # Routes and API endpoints
+    ├── schemas.ts       # Zod-style schemas for content collections
+    └── styles/          # Global styles
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+## 🚀 Getting Started
 
-| Command | Action |
-| --- | --- |
-| `bun run dev` | Start the Nuxt development server |
-| `bun run build` | Build for production |
-| `bun run generate` | Generate a static build |
-| `bun run preview` | Preview the production build |
-| `bun run postinstall` | Prepare Nuxt types and modules |
+### Prerequisites
 
-There are no lint or test scripts in `package.json`.
+- Node.js 22.x
+- Bun (or npm) package manager
 
-### Environment variables
+### Setup
 
-The variables below enable public, read-only integrations. None are required to run the site locally.
+1. Clone the repository:
 
-| Variable | Used by |
-| --- | --- |
-| `GITHUB_TOKEN` | GitHub contributions endpoint |
-| `SPOTIFY_CLIENT_ID` | Spotify now playing endpoint |
-| `SPOTIFY_CLIENT_SECRET` | Spotify now playing endpoint |
-| `SPOTIFY_REFRESH_TOKEN` | Spotify now playing endpoint |
-| `NUXT_PUBLIC_RESUME_URL` | Public PDF URL shown on the resume page |
+    ```bash
+    git clone https://github.com/zuckdorsey/MyPortfolio-Website-astro.git
+    cd MyPortfolio-Website-astro
+    ```
 
-## Editing content
+2. Create a `.env` file in the project root (all variables are optional; the site degrades gracefully without them):
 
-Projects, skills, experience, education, and certifications are stored as JSON in `data/`. Shared TypeScript shapes and label helpers live in `data/types.ts`. The API reads those files directly.
+    ```env
+    WAKATIME_API_KEY=your_wakatime_api_key
+    SPOTIFY_CLIENT_ID=your_spotify_client_id
+    SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
+    SPOTIFY_REFRESH_TOKEN=your_spotify_refresh_token
+    ```
 
-## API
+3. Run the development server:
 
-All endpoints are GET requests, need no authentication, and are documented with full schemas in `API.md`.
+    ```bash
+    bun run dev
+    ```
 
-| Endpoint | Data source | Cache |
-| --- | --- | --- |
-| `/api/projects` | `data/projects.json` | None |
-| `/api/projects/:slug/readme` | GitHub API | 6 hours |
-| `/api/skills` | `data/skills.json` | None |
-| `/api/experiences` | `data/experiences.json` | None |
-| `/api/education` | `data/education.json` | None |
-| `/api/certifications` | `data/certifications.json` | None |
-| `/api/stats` | Counts from `data/` | None |
-| `/api/github-contributions` | GitHub GraphQL API | 1 hour |
-| `/api/spotify` | Spotify API | 15 seconds |
-| `/api/wakatime` | WakaTime API | 1 hour |
-| `/api/tools/currency` | RapidAPI | None |
+Open [http://localhost:4321](http://localhost:4321) in your browser.
 
-## Project layout
+### Build
 
-| Path | Contents |
-| --- | --- |
-| `app.vue` | Global head metadata, JSON-LD setup, layout and page outlet |
-| `pages/` | Home, resume, privacy, closed, and project detail routes |
-| `components/` | Section components and reusable UI |
-| `composables/` | SEO, JSON-LD, confetti, and canonical URL helpers |
-| `data/` | JSON content and TypeScript types |
-| `server/api/` | Read-only Nitro endpoints |
-| `assets/css/main.css` | Global styles |
-| `public/` | Icons, images, robots.txt, and the site manifest |
+```bash
+bun run build     # production build
+bun run preview   # preview the production build locally
+```
 
-Theme colors and fonts are defined in `tailwind.config.js` and `app.config.ts`. Module setup, image settings, and route cache rules are in `nuxt.config.ts`.
-
-## Deployment
-
-`vercel.json` configures a Vercel deployment with `bun run build` and `.output/public` as the output directory. A GitHub Actions workflow in `.github/workflows/github-pages.yaml` builds a GitHub Pages variant with `NUXT_APP_BASE_URL=/portfolio-v2/` and publishes `.output/public`. A multi-stage `Dockerfile` provides a Bun development stage and a non-root Node 20 runtime stage; `docker-compose.yml` maps it to port 3000.

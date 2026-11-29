@@ -1,0 +1,335 @@
+---
+import { getCollection } from 'astro:content';
+import Section from './Section.astro';
+import Icon from './Icon.astro';
+import Modal from './Modal.astro';
+import ProjectCard from './Project.astro';
+
+const projects = await getCollection('projects');
+const raw = projects.map((p) => ({ ...p.data }));
+
+const projectTypes = ['featured', 'game', 'web', 'scripting', 'desktop'] as const;
+const projectTypesLabels: Record<string, string> = {
+    featured: 'Featured',
+    game: 'Game',
+    web: 'Web',
+    scripting: 'Script',
+    desktop: 'Desktop',
+};
+
+const availableTechnologies = Array.from(
+    new Set(raw.flatMap((p) => p.technos ?? []))
+).sort();
+---
+
+<Section
+    anchor="projects"
+    kicker="Work"
+    title="Projects"
+    subtitle="Things I've built — from side experiments to production work."
+>
+    <!-- Controls row -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <!-- Filter tabs (segmented control style) -->
+        <div
+            class="flex w-fit flex-wrap gap-1 rounded-xl bg-sand-100 p-1 dark:bg-sand-800/60"
+            role="tablist"
+            aria-label="Filter projects by type"
+            data-projects-tabs
+        >
+            {projectTypes.map((type) => (
+                <button
+                    type="button"
+                    role="tab"
+                    data-filter={type}
+                    aria-selected={type === 'featured' ? 'true' : 'false'}
+                    class:list={[
+                        'rounded-lg px-3 py-2 text-xs font-medium transition-all duration-200 sm:py-1.5',
+                        type === 'featured'
+                            ? 'bg-white text-sand-900 shadow-soft dark:bg-sand-700 dark:text-sand-100'
+                            : 'text-sand-500 hover:text-sand-700 dark:text-sand-400 dark:hover:text-sand-200',
+                    ]}
+                >
+                    {projectTypesLabels[type]}
+                </button>
+            ))}
+        </div>
+
+        <!-- Tech filter button -->
+        <button
+            type="button"
+            data-modal-open="projects-tech-modal"
+            class:list={[
+                'inline-flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium transition-all duration-200 sm:w-fit sm:justify-start sm:py-2',
+                'border-sand-200 text-sand-600 hover:border-sand-300 dark:border-sand-700 dark:text-sand-400 dark:hover:border-sand-600',
+            ]}
+            data-projects-tech-button
+        >
+            <Icon name="tabler:filter" class="h-3.5 w-3.5" />
+            Filter by tech
+            <span
+                class="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-xs leading-none text-white dark:bg-emerald-500"
+                hidden
+                data-projects-tech-count
+            >
+                0
+            </span>
+        </button>
+    </div>
+
+    <!-- Active tech filter chips -->
+    <div class="-mt-4 hidden flex-wrap gap-2" data-projects-chips></div>
+
+    <!-- Project grid -->
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" data-projects-grid>
+        {raw.map((project, index) => (
+            <div
+                data-project-card
+                data-type={JSON.stringify(project.type)}
+                data-technos={JSON.stringify(project.technos)}
+            >
+                <ProjectCard project={project} index={index} />
+            </div>
+        ))}
+    </div>
+
+    <!-- Empty state -->
+    <div class="hidden flex-col items-center justify-center gap-4 py-16 text-center" data-projects-empty>
+        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-sand-100 dark:bg-sand-800">
+            <Icon name="tabler:folder-open" class="h-7 w-7 text-sand-400 dark:text-sand-500" />
+        </div>
+        <div class="flex flex-col gap-1">
+            <p class="text-sm font-medium text-sand-700 dark:text-sand-300">No projects match these filters</p>
+            <p class="text-xs text-sand-400 dark:text-sand-500">Try a different category or clear your tech filters.</p>
+        </div>
+        <button
+            type="button"
+            class="text-xs font-medium text-emerald-600 underline-offset-2 transition-colors hover:underline dark:text-emerald-400"
+            data-projects-clear-filters
+        >
+            Clear filters
+        </button>
+    </div>
+
+    <!-- Show more / less -->
+    <div class="hidden justify-center" data-projects-show>
+        <button
+            type="button"
+            class="group inline-flex items-center gap-2 text-xs font-medium text-sand-500 transition-colors duration-200 hover:text-sand-800 dark:text-sand-400 dark:hover:text-sand-200"
+            data-projects-show-more
+        >
+            <span data-projects-show-more-label>Show all 3 projects</span>
+            <Icon name="tabler:arrow-down" class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
+        </button>
+        <button
+            type="button"
+            class="group hidden items-center gap-2 text-xs font-medium text-sand-500 transition-colors duration-200 hover:text-sand-800 dark:text-sand-400 dark:hover:text-sand-200"
+            data-projects-show-less
+        >
+            <span>Show less</span>
+            <Icon name="tabler:arrow-up" class="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
+        </button>
+    </div>
+
+    <!-- Tech filter modal -->
+    <Modal id="projects-tech-modal" width="sm:max-w-md">
+        <div class="flex items-center justify-between pb-4">
+            <div class="flex items-center gap-2">
+                <Icon name="tabler:filter" class="h-4 w-4 text-sand-500" />
+                <h3 class="font-display text-sm font-semibold text-sand-900 dark:text-sand-100">Filter by tech stack</h3>
+            </div>
+            <button
+                type="button"
+                data-modal-close="projects-tech-modal"
+                class="rounded-lg p-1 text-sand-400 transition-colors hover:bg-sand-100 hover:text-sand-600 dark:hover:bg-sand-800 dark:hover:text-sand-300"
+                aria-label="Close"
+            >
+                <Icon name="tabler:x" class="h-4 w-4" />
+            </button>
+        </div>
+        <div class="max-h-[55vh] overflow-y-auto">
+            <div class="flex flex-wrap gap-2" data-tech-options>
+                {availableTechnologies.map((tech) => (
+                    <button
+                        type="button"
+                        data-tech-option={tech}
+                        class:list={[
+                            'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                            'border-sand-200 text-sand-600 hover:border-sand-300 dark:border-sand-700 dark:text-sand-400 dark:hover:border-sand-600',
+                        ]}
+                    >
+                        {tech}
+                    </button>
+                ))}
+            </div>
+        </div>
+        <div class="flex items-center justify-between pt-4">
+            <button
+                type="button"
+                class="text-xs text-sand-500 transition-colors hover:text-sand-700 dark:hover:text-sand-300"
+                data-projects-clear-all
+            >
+                Clear all
+            </button>
+            <button
+                type="button"
+                data-modal-close="projects-tech-modal"
+                class="rounded-lg bg-sand-900 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-sand-700 dark:bg-sand-100 dark:text-sand-900 dark:hover:bg-white"
+            >
+                Apply
+            </button>
+        </div>
+    </Modal>
+</Section>
+
+<script is:inline>
+    (function () {
+        var grid = document.querySelector('[data-projects-grid]');
+        var section = grid ? grid.closest('section') : null;
+        if (!section) return;
+        var cards = Array.prototype.slice.call(section.querySelectorAll('[data-project-card]'));
+        var tabs = Array.prototype.slice.call(section.querySelectorAll('[data-projects-tabs] button'));
+        var chipsRow = section.querySelector('[data-projects-chips]');
+        var empty = section.querySelector('[data-projects-empty]');
+        var showWrap = section.querySelector('[data-projects-show]');
+        var showMore = section.querySelector('[data-projects-show-more]');
+        var showLess = section.querySelector('[data-projects-show-less]');
+        var showMoreLabel = section.querySelector('[data-projects-show-more-label]');
+        var countBadge = section.querySelector('[data-projects-tech-count]');
+        var techBtn = section.querySelector('[data-projects-tech-button]');
+        var techOptions = Array.prototype.slice.call(section.querySelectorAll('[data-tech-option]'));
+        var DEFAULT_N = 6;
+        var currentFilter = 'featured';
+        var showAll = false;
+        var techFilters = [];
+        var TAB_ACTIVE = 'bg-white text-sand-900 shadow-soft dark:bg-sand-700 dark:text-sand-100';
+        var TAB_INACTIVE = 'text-sand-500 hover:text-sand-700 dark:text-sand-400 dark:hover:text-sand-200';
+        var TAB_BASE = 'rounded-lg px-3 py-2 text-xs font-medium transition-all duration-200 sm:py-1.5';
+        var TECH_ACTIVE = 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300';
+        var TECH_INACTIVE = 'border-sand-200 text-sand-600 hover:border-sand-300 dark:border-sand-700 dark:text-sand-400 dark:hover:border-sand-600';
+        var TECH_BASE = 'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors';
+        var BTN_BASE = 'inline-flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-medium transition-all duration-200 sm:w-fit sm:justify-start sm:py-2';
+        var BTN_ACTIVE = 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300';
+        var BTN_INACTIVE = 'border-sand-200 text-sand-600 hover:border-sand-300 dark:border-sand-700 dark:text-sand-400 dark:hover:border-sand-600';
+
+        function matchingCards() {
+            return cards.filter(function (c) {
+                var types = JSON.parse(c.getAttribute('data-type') || '[]');
+                var technos = JSON.parse(c.getAttribute('data-technos') || '[]');
+                if (!types.includes(currentFilter)) return false;
+                for (var i = 0; i < techFilters.length; i++) {
+                    if (!technos.includes(techFilters[i])) return false;
+                }
+                return true;
+            });
+        }
+
+        function render() {
+            var list = matchingCards();
+            var n = showAll ? list.length : Math.min(list.length, DEFAULT_N);
+            cards.forEach(function (c) { c.hidden = true; });
+            list.slice(0, n).forEach(function (c) { c.hidden = false; });
+            if (list.length === 0) {
+                empty.classList.remove('hidden');
+                empty.classList.add('flex');
+            } else {
+                empty.classList.add('hidden');
+                empty.classList.remove('flex');
+            }
+            var needToggle = list.length > DEFAULT_N;
+            var allShown = n >= list.length;
+            showWrap.classList.toggle('hidden', list.length === 0);
+            showWrap.classList.toggle('flex', list.length > 0);
+            showMore.classList.toggle('hidden', !(needToggle && !allShown));
+            showMore.classList.toggle('inline-flex', needToggle && !allShown);
+            showMoreLabel.textContent = 'Show all ' + list.length + ' projects';
+            showLess.classList.toggle('hidden', !(needToggle && allShown));
+            showLess.classList.toggle('inline-flex', needToggle && allShown);
+        }
+
+        function updateTechButton() {
+            techOptions.forEach(function (btn) {
+                var active = techFilters.includes(btn.getAttribute('data-tech-option'));
+                btn.className = TECH_BASE + ' ' + (active ? TECH_ACTIVE : TECH_INACTIVE);
+            });
+            techBtn.className = BTN_BASE + ' ' + (techFilters.length > 0 ? BTN_ACTIVE : BTN_INACTIVE);
+            if (techFilters.length > 0) {
+                countBadge.removeAttribute('hidden');
+                countBadge.textContent = String(techFilters.length);
+            } else {
+                countBadge.setAttribute('hidden', '');
+            }
+            renderChips();
+            render();
+        }
+
+        function renderChips() {
+            chipsRow.innerHTML = '';
+            if (techFilters.length === 0) {
+                chipsRow.classList.add('hidden');
+                chipsRow.classList.remove('flex');
+                return;
+            }
+            chipsRow.classList.remove('hidden');
+            chipsRow.classList.add('flex');
+            techFilters.forEach(function (tech) {
+                var chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300';
+                var label = document.createTextNode(tech);
+                var rm = document.createElement('button');
+                rm.setAttribute('type', 'button');
+                rm.setAttribute('aria-label', 'Remove ' + tech + ' filter');
+                rm.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3 w-3"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+                rm.addEventListener('click', function () {
+                    techFilters = techFilters.filter(function (t) { return t !== tech; });
+                    updateTechButton();
+                });
+                chip.appendChild(label);
+                chip.appendChild(rm);
+                chipsRow.appendChild(chip);
+            });
+            var clear = document.createElement('button');
+            clear.setAttribute('type', 'button');
+            clear.className = 'text-xs text-sand-400 underline underline-offset-2 transition-colors hover:text-sand-600 dark:text-sand-500 dark:hover:text-sand-300';
+            clear.textContent = 'Clear all';
+            clear.addEventListener('click', function () {
+                techFilters = [];
+                updateTechButton();
+            });
+            chipsRow.appendChild(clear);
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                currentFilter = tab.getAttribute('data-filter');
+                showAll = false;
+                tabs.forEach(function (t) {
+                    t.setAttribute('aria-selected', String(t === tab));
+                    t.className = TAB_BASE + ' ' + (t === tab ? TAB_ACTIVE : TAB_INACTIVE);
+                });
+                render();
+            });
+        });
+
+        techOptions.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var tech = btn.getAttribute('data-tech-option');
+                var i = techFilters.indexOf(tech);
+                if (i >= 0) { techFilters.splice(i, 1); } else { techFilters.push(tech); }
+                updateTechButton();
+            });
+        });
+        section.querySelector('[data-projects-clear-all]').addEventListener('click', function () {
+            techFilters = [];
+            updateTechButton();
+        });
+        section.querySelector('[data-projects-clear-filters]').addEventListener('click', function () {
+            techFilters = [];
+            updateTechButton();
+        });
+
+        showMore.addEventListener('click', function () { showAll = true; render(); });
+        showLess.addEventListener('click', function () { showAll = false; render(); });
+        render();
+    })();
+</script>

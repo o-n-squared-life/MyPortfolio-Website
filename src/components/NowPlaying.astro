@@ -1,0 +1,314 @@
+---
+import Section from './Section.astro';
+import Card from './Card.astro';
+import Skeleton from './Skeleton.astro';
+import Icon from './Icon.astro';
+---
+
+<Section
+    anchor="now-playing"
+    kicker="Listening"
+    title="Now playing"
+    subtitle="What I'm listening to on Spotify, live."
+>
+    <Card class="spotify-card relative overflow-hidden" bodyPadding="p-0">
+        <!-- Loading skeleton -->
+        <div data-np="loading" class="flex items-center gap-4 p-4 sm:p-5">
+            <Skeleton variant="custom" class="h-24 w-24 flex-shrink-0 rounded-xl sm:h-32 sm:w-32" />
+            <div class="flex min-w-0 flex-1 flex-col gap-2">
+                <Skeleton variant="line" class="h-4 w-2/3" />
+                <Skeleton variant="line" class="h-3 w-1/2" />
+                <Skeleton variant="line" class="h-3 w-1/3" />
+                <Skeleton variant="custom" class="mt-2 h-2 w-full rounded-full" />
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div data-np="error" hidden class="flex flex-col items-center justify-center gap-3 p-6 sm:p-8">
+            <div class="error-icon rounded-full bg-red-50 p-3 dark:bg-red-950/30">
+                <Icon name="tabler:volume" class="h-7 w-7 text-red-500 sm:h-8 sm:w-8" />
+            </div>
+            <p class="text-center text-sm font-medium text-sand-700 dark:text-sand-300">Couldn't load Spotify. Try again.</p>
+            <button
+                type="button"
+                data-np-retry
+                class="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sand-100 px-3 py-1.5 text-sm font-medium text-sand-700 transition-colors duration-200 hover:bg-sand-200 dark:text-sand-300 dark:bg-sand-800 dark:hover:bg-sand-700"
+            >
+                <Icon name="tabler:refresh" class="h-4 w-4" />
+                Try again
+            </button>
+        </div>
+
+        <!-- Not Playing State -->
+        <div data-np="idle" hidden class="flex flex-col items-center justify-center gap-3 p-6 sm:p-8">
+            <div class="silent-icon rounded-full bg-sand-100 p-3 dark:bg-sand-800">
+                <Icon name="tabler:volume" class="h-7 w-7 text-sand-500 sm:h-8 sm:w-8" />
+            </div>
+            <p class="max-w-xs px-2 text-center text-sm text-sand-600 dark:text-sand-400">
+                Not playing anything right now.
+            </p>
+            <a
+                href="https://open.spotify.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-1 inline-flex items-center gap-1 text-xs text-sand-500 transition-colors duration-200 hover:text-sand-700 dark:text-sand-400 dark:hover:text-sand-300"
+            >
+                Open Spotify
+                <Icon name="tabler:external-link" class="h-3 w-3" />
+            </a>
+        </div>
+
+        <!-- Playing State -->
+        <div data-np="playing" hidden class="relative">
+            <!-- Background album art (blurred) -->
+            <div class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+                <img
+                    data-np-bg-art
+                    src=""
+                    alt=""
+                    class="h-full w-full scale-110 object-cover opacity-20 blur-2xl"
+                    loading="lazy"
+                    width="256"
+                    height="256"
+                />
+                <div class="absolute inset-0 bg-gradient-to-b from-white to-white/95 dark:from-sand-900/80 dark:to-sand-900/95"></div>
+            </div>
+
+            <!-- Content -->
+            <div class="relative z-10 flex flex-col p-0 sm:flex-row">
+                <!-- Album Art -->
+                <div class="group relative h-36 w-full flex-shrink-0 sm:h-32 sm:w-32">
+                    <img
+                        data-np-art
+                        src=""
+                        alt=""
+                        class="h-full w-full object-cover shadow-md transition-transform duration-300 group-hover:scale-[1.02] sm:rounded-l-2xl"
+                        width="128"
+                        height="128"
+                    />
+
+                    <!-- Play indicator overlay -->
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/20 transition-opacity duration-300 group-hover:bg-black/30">
+                        <div class="music-equalizer" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Song Info -->
+                <div class="flex min-w-0 flex-1 flex-col justify-between p-4">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="flex items-center" aria-hidden="true">
+                                <Icon name="tabler:player-play" class="h-4 w-4 animate-pulse text-emerald-500" />
+                                <Icon name="tabler:player-pause" class="hidden h-4 w-4 text-sand-500" />
+                            </span>
+                            <a
+                                data-np-song-url
+                                href="#"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex items-center gap-1 truncate text-sm font-semibold text-sand-900 transition-colors duration-200 hover:text-emerald-600 dark:text-sand-100 dark:hover:text-emerald-400 sm:text-base"
+                            >
+                                <span data-np-title></span>
+                                <Icon name="tabler:external-link" class="inline-block h-3 w-3 flex-shrink-0 opacity-50" />
+                            </a>
+                        </div>
+                        <p data-np-artist class="truncate text-xs text-sand-600 dark:text-sand-400 sm:text-sm"></p>
+                        <p data-np-album class="truncate text-xs text-sand-500 dark:text-sand-500"></p>
+                    </div>
+
+                    <div class="mt-2">
+                        <!-- Progress bar -->
+                        <div
+                            class="h-1.5 w-full overflow-hidden rounded-full bg-sand-200/80 backdrop-blur-sm dark:bg-sand-700/70"
+                            role="progressbar"
+                            aria-valuenow="0"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-label="Track progress"
+                        >
+                            <div
+                                data-np-progress-bar
+                                class="h-full rounded-full bg-emerald-500 transition-all duration-150 ease-out"
+                                style="width: 0%;"
+                            ></div>
+                        </div>
+
+                        <!-- Time display -->
+                        <div class="tnum mt-1 flex justify-between font-mono text-[10px] text-sand-500 sm:text-xs">
+                            <span data-np-time-current>0:00</span>
+                            <span data-np-time-duration>0:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spotify Logo (hidden on mobile to avoid overlap, shown on sm+) -->
+                <a
+                    href="https://open.spotify.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="absolute right-3 top-3 hidden opacity-50 transition-opacity duration-300 hover:opacity-100 sm:block"
+                    aria-label="Open in Spotify"
+                >
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path
+                            d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"
+                        />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </Card>
+</Section>
+
+<script>
+    interface SpotifyNowPlaying {
+        isPlaying: boolean;
+        songUrl: string;
+        title: string;
+        artist: string;
+        album: string;
+        albumImageUrl: string;
+        progress: number;
+        duration: number;
+    }
+
+    type NowPlayingResponse = SpotifyNowPlaying | { isPlaying: boolean; error?: string; message?: string };
+
+    const root = document.querySelector<HTMLElement>('[data-np="loading"]')?.parentElement;
+    const els = {
+        loading: root?.querySelector<HTMLElement>('[data-np="loading"]') ?? null,
+        error: root?.querySelector<HTMLElement>('[data-np="error"]') ?? null,
+        idle: root?.querySelector<HTMLElement>('[data-np="idle"]') ?? null,
+        playing: root?.querySelector<HTMLElement>('[data-np="playing"]') ?? null,
+    };
+    const refs = {
+        bgArt: root?.querySelector<HTMLImageElement>('[data-np-bg-art]') ?? null,
+        art: root?.querySelector<HTMLImageElement>('[data-np-art]') ?? null,
+        songUrl: root?.querySelector<HTMLAnchorElement>('[data-np-song-url]') ?? null,
+        title: root?.querySelector<HTMLElement>('[data-np-title]') ?? null,
+        artist: root?.querySelector<HTMLElement>('[data-np-artist]') ?? null,
+        album: root?.querySelector<HTMLElement>('[data-np-album]') ?? null,
+        progressBar: root?.querySelector<HTMLElement>('[data-np-progress-bar]') ?? null,
+        timeCurrent: root?.querySelector<HTMLElement>('[data-np-time-current]') ?? null,
+        timeDuration: root?.querySelector<HTMLElement>('[data-np-time-duration]') ?? null,
+        progressbar: root?.querySelector<HTMLElement>('[role="progressbar"]') ?? null,
+        retry: root?.querySelector<HTMLButtonElement>('[data-np-retry]') ?? null,
+    };
+
+    let nowPlaying: SpotifyNowPlaying | null = null;
+    let localProgress = 0;
+    let lastFetchTime = Date.now();
+    let progressInterval: ReturnType<typeof setInterval> | undefined;
+    let refreshInterval: ReturnType<typeof setInterval> | undefined;
+
+    function formatDuration(ms: number) {
+        const seconds = Math.floor((ms / 1000) % 60);
+        const minutes = Math.floor((ms / 1000 / 60) % 60);
+        return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+    }
+
+    function show(state: 'loading' | 'error' | 'idle' | 'playing') {
+        els.loading?.setAttribute('hidden', '');
+        els.error?.setAttribute('hidden', '');
+        els.idle?.setAttribute('hidden', '');
+        els.playing?.setAttribute('hidden', '');
+        if (state === 'loading') els.loading?.removeAttribute('hidden');
+        if (state === 'error') els.error?.removeAttribute('hidden');
+        if (state === 'idle') els.idle?.removeAttribute('hidden');
+        if (state === 'playing') els.playing?.removeAttribute('hidden');
+    }
+
+    function renderProgress() {
+        if (!nowPlaying) return;
+        const current = nowPlaying.isPlaying ? localProgress : nowPlaying.progress;
+        const percentage = nowPlaying.duration > 0 ? (current / nowPlaying.duration) * 100 : 0;
+        if (refs.progressBar) refs.progressBar.style.width = `${percentage}%`;
+        refs.progressbar?.setAttribute('aria-valuenow', String(Math.round(percentage)));
+        if (refs.timeCurrent) refs.timeCurrent.textContent = formatDuration(current);
+        if (refs.timeDuration) refs.timeDuration.textContent = formatDuration(nowPlaying.duration);
+    }
+
+    function renderPlaying(np: SpotifyNowPlaying) {
+        if (refs.bgArt) refs.bgArt.src = np.albumImageUrl;
+        if (refs.art) {
+            refs.art.src = np.albumImageUrl;
+            refs.art.alt = `Album art for ${np.album}`;
+        }
+        if (refs.songUrl) refs.songUrl.href = np.songUrl;
+        if (refs.title) refs.title.textContent = np.title;
+        if (refs.artist) refs.artist.textContent = np.artist;
+        if (refs.album) refs.album.textContent = np.album;
+        renderProgress();
+    }
+
+    async function fetchNowPlaying() {
+        show('loading');
+        try {
+            const response = await fetch('/api/now-playing');
+            const data = (await response.json()) as NowPlayingResponse;
+            lastFetchTime = Date.now();
+            if ('error' in data && data.error) {
+                show('error');
+            } else if (data.isPlaying) {
+                nowPlaying = data as SpotifyNowPlaying;
+                localProgress = nowPlaying.progress;
+                renderPlaying(nowPlaying);
+                show('playing');
+            } else {
+                nowPlaying = null;
+                show('idle');
+            }
+        } catch (err) {
+            console.error('Error fetching Spotify data:', err);
+            show('error');
+        }
+    }
+
+    function startProgressUpdater() {
+        clearInterval(progressInterval);
+        progressInterval = setInterval(() => {
+            if (nowPlaying && nowPlaying.isPlaying) {
+                const elapsed = Date.now() - lastFetchTime;
+                localProgress = Math.min(nowPlaying.progress + elapsed, nowPlaying.duration);
+                renderProgress();
+                if (localProgress >= nowPlaying.duration) {
+                    fetchNowPlaying();
+                }
+            }
+        }, 1000);
+    }
+
+    function startRefreshInterval() {
+        refreshInterval = setInterval(() => {
+            fetchNowPlaying();
+        }, 30000);
+    }
+
+    function handleVisibilityChange() {
+        if (document.hidden) {
+            clearInterval(refreshInterval);
+            clearInterval(progressInterval);
+        } else {
+            fetchNowPlaying().then(() => {
+                startProgressUpdater();
+            });
+            startRefreshInterval();
+        }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    refs.retry?.addEventListener('click', () => {
+        fetchNowPlaying().then(() => {
+            startProgressUpdater();
+        });
+    });
+
+    fetchNowPlaying().then(() => {
+        startProgressUpdater();
+    });
+    startRefreshInterval();
+</script>

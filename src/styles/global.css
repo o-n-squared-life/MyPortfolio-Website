@@ -1,0 +1,260 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Theme tokens ported 1:1 from the Nuxt repo's tailwind.config.js.
+ * Fonts are loaded via <link> in BaseLayout.astro (Google Fonts).
+ */
+
+@theme {
+    /* Single warm-gray neutral family (replaces neutral/stone/gray mix). */
+    --color-sand-50: #fafaf8;
+    --color-sand-100: #f4f3ef;
+    --color-sand-200: #e7e5df;
+    --color-sand-300: #d5d2c9;
+    --color-sand-400: #a8a49a;
+    --color-sand-500: #7c786f;
+    --color-sand-600: #5d5a53;
+    --color-sand-700: #45433e;
+    --color-sand-800: #2a2926;
+    --color-sand-900: #1a1917;
+    --color-sand-950: #131211;
+
+    /* Desaturated emerald accent (saturation kept in check). */
+    --color-emerald-50: #eff7f2;
+    --color-emerald-100: #d7ecdf;
+    --color-emerald-200: #b2d9c4;
+    --color-emerald-300: #83bfa2;
+    --color-emerald-400: #54a180;
+    --color-emerald-500: #338565;
+    --color-emerald-600: #266a51;
+    --color-emerald-700: #1f5643;
+    --color-emerald-800: #1b4537;
+    --color-emerald-900: #173a2f;
+    --color-emerald-950: #0c211a;
+
+    --font-display: 'Fraunces', 'Georgia', 'Cambria', 'Times New Roman', serif;
+    --font-sans: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Roboto', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas', monospace;
+
+    --tracking-tightest: -0.03em;
+
+    /* Tinted shadows carrying the surface hue (not pure black). */
+    --shadow-soft: 0 1px 2px rgb(19 18 17 / 0.04), 0 2px 8px rgb(19 18 17 / 0.05);
+    --shadow-lift: 0 2px 4px rgb(19 18 17 / 0.05), 0 10px 24px -6px rgb(19 18 17 / 0.10);
+    --shadow-lift-dark: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 28px -6px rgb(0 0 0 / 0.5);
+
+    --radius-4xl: 2rem;
+
+    /* Spring-ish ease for interactive elements. */
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    --container-prose: 65ch;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-sand-50 text-sand-700 font-sans antialiased;
+        @apply dark:bg-sand-950 dark:text-sand-300;
+        text-rendering: optimizeLegibility;
+    }
+
+    /* Serif display for headings — tight tracking, heavier optical presence. */
+    h1, h2, h3 {
+        @apply font-display text-sand-900 dark:text-sand-100;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    /* Tabular figures anywhere numbers/data appear. */
+    .tnum,
+    time {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Visible focus ring (a11y) — accent, consistent everywhere. */
+    :focus-visible {
+        @apply outline-none ring-2 ring-emerald-500 ring-offset-2 ring-offset-sand-50 dark:ring-emerald-400 dark:ring-offset-sand-950;
+        border-radius: 0.375rem;
+    }
+
+    ::selection {
+        @apply bg-emerald-200 text-emerald-950 dark:bg-emerald-800 dark:text-emerald-50;
+    }
+}
+
+@layer components {
+    /* Skip-to-content: visually hidden until focused. */
+    .skip-link {
+        @apply fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-sand-900 px-4 py-2 text-sm font-medium text-sand-50 transition-transform duration-200 dark:bg-sand-100 dark:text-sand-900;
+    }
+    .skip-link:focus-visible {
+        @apply translate-y-0;
+    }
+
+    /* Subtle grain overlay to break digital flatness. Fixed, non-interactive. */
+    .grain::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        pointer-events: none;
+        opacity: 0.028;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+    .dark .grain::before {
+        opacity: 0.05;
+    }
+
+    /* Soft radial ambient glow behind hero / page top. */
+    .ambient {
+        background:
+            radial-gradient(60rem 30rem at 15% -10%, rgb(51 133 101 / 0.07), transparent 60%),
+            radial-gradient(50rem 28rem at 90% -5%, rgb(51 133 101 / 0.05), transparent 60%);
+    }
+    .dark .ambient {
+        background:
+            radial-gradient(60rem 30rem at 15% -10%, rgb(51 133 101 / 0.12), transparent 60%),
+            radial-gradient(50rem 28rem at 90% -5%, rgb(51 133 101 / 0.08), transparent 60%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ── README / markdown body (rendered via set:html on project detail pages) �─ */
+.readme-body {
+    @apply max-w-prose text-[0.95rem] leading-relaxed text-sand-600 dark:text-sand-300;
+}
+.readme-body > *:first-child { margin-top: 0; }
+.readme-body h1,
+.readme-body h2,
+.readme-body h3,
+.readme-body h4 {
+    @apply font-display font-semibold text-sand-900 dark:text-sand-100;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.25;
+}
+.readme-body h1 { font-size: 1.5rem; }
+.readme-body h2 {
+    font-size: 1.25rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid;
+    @apply border-sand-200 dark:border-sand-800;
+}
+.readme-body h3 { font-size: 1.1rem; }
+.readme-body h4 { font-size: 1rem; }
+.readme-body p { margin: 0.9rem 0; text-wrap: pretty; }
+.readme-body a {
+    @apply font-medium text-emerald-700 underline decoration-emerald-300 underline-offset-2 transition-colors hover:text-emerald-800 dark:text-emerald-300 dark:decoration-emerald-700 dark:hover:text-emerald-200;
+}
+.readme-body strong { @apply font-semibold text-sand-800 dark:text-sand-100; }
+.readme-body ul,
+.readme-body ol {
+    margin: 0.9rem 0;
+    padding-left: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+.readme-body ul { list-style: disc; }
+.readme-body ol { list-style: decimal; }
+.readme-body li::marker { @apply text-sand-400 dark:text-sand-500; }
+.readme-body code {
+    @apply rounded bg-sand-100 px-1.5 py-0.5 font-mono text-[0.8em] text-sand-800 dark:bg-sand-800 dark:text-sand-200;
+}
+.readme-body pre {
+    @apply my-4 overflow-x-auto rounded-xl border border-sand-200 bg-sand-100 p-4 dark:border-sand-800 dark:bg-sand-900;
+}
+.readme-body pre code {
+    @apply bg-transparent p-0 text-[0.82rem] leading-relaxed text-sand-800 dark:bg-transparent dark:text-sand-200;
+}
+.readme-body blockquote {
+    @apply my-4 border-l-2 border-emerald-300 pl-4 italic text-sand-500 dark:border-emerald-700 dark:text-sand-400;
+}
+.readme-body img {
+    @apply my-4 max-w-full rounded-xl border border-sand-200 dark:border-sand-800;
+}
+.readme-body hr {
+    @apply my-8 border-sand-200 dark:border-sand-800;
+}
+.readme-body table {
+    @apply my-4 w-full border-collapse text-sm;
+}
+.readme-body th,
+.readme-body td {
+    @apply border border-sand-200 px-3 py-1.5 text-left dark:border-sand-700;
+}
+.readme-body th {
+    @apply bg-sand-100 font-semibold text-sand-800 dark:bg-sand-800 dark:text-sand-200;
+}
+
+/* ── About expand/collapse reveal (About.vue scoped styles) ── */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.animate-fadeIn {
+    animation: fadeIn 0.3s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+    .animate-fadeIn {
+        animation: none;
+    }
+}
+
+/* ── NowPlaying animated equalizer bars (NowPlaying.vue scoped styles) ── */
+.music-equalizer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    height: 16px;
+}
+.music-equalizer span {
+    display: block;
+    width: 2px;
+    border-radius: 1px;
+    background: #fff;
+    opacity: 0.9;
+    animation: eq 1.2s infinite ease-in-out;
+}
+.music-equalizer span:nth-child(1) { height: 60%; animation-delay: 0s; }
+.music-equalizer span:nth-child(2) { height: 100%; animation-delay: 0.3s; }
+.music-equalizer span:nth-child(3) { height: 75%; animation-delay: 0.6s; }
+
+@keyframes eq {
+    0%, 100% { height: 15%; }
+    50% { height: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .music-equalizer span { animation: none; }
+}

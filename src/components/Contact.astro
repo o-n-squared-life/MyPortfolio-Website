@@ -1,0 +1,84 @@
+---
+import Section from './Section.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+// NOTE: simplified per roadmap scope. Nuxt's form card is removed for
+// this phase; the port ships mailto + socials only. The left
+// "Get in touch" card is kept as a single full-width card.
+
+const socialLinks = [
+    { name: 'GitHub', icon: 'i-tabler-brand-github', url: 'https://github.com/birdfromhell' },
+    {
+        name: 'LinkedIn',
+        icon: 'i-tabler-brand-linkedin',
+        url: 'https://linkedin.com/in/ababil-mustaqim-1',
+    },
+    {
+        name: 'Instagram',
+        icon: 'i-tabler-brand-instagram',
+        url: 'https://instagram.com/aababiil',
+    },
+    {
+        name: 'Tiktok',
+        icon: 'i-tabler-brand-tiktok',
+        url: 'https://www.tiktok.com/@saintsscenery',
+    },
+    { name: 'Email', icon: 'i-tabler-mail', url: 'mailto:ababilmustaqim@proton.me' },
+];
+---
+
+<Section
+    anchor="contact"
+    kicker="Contact"
+    title="Let's work together"
+    subtitle="Have a project in mind, or just want to say hello? My inbox is open."
+>
+    <div
+        class="rounded-2xl bg-emerald-50/60 p-5 ring-1 ring-emerald-100 dark:bg-emerald-950/20 dark:ring-emerald-900/40"
+    >
+        <div class="flex h-full flex-col justify-between gap-6">
+            <div>
+                <h3 class="font-display text-lg font-semibold text-sand-900 dark:text-sand-100">
+                    Get in touch
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-sand-600 dark:text-sand-400">
+                    I usually reply within a day or two. Reach me on any of these:
+                </p>
+                <a
+                    href="mailto:ababilmustaqim@proton.me"
+                    class="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white ring-inset transition-colors hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300"
+                >
+                    <Icon name="tabler:mail" class="h-4 w-4" />
+                    ababilmustaqim@proton.me
+                </a>
+            </div>
+            <div>
+                <h4
+                    class="mb-3 font-mono text-xs font-medium uppercase tracking-widest text-sand-500 dark:text-sand-400"
+                >
+                    Elsewhere
+                </h4>
+                <div class="flex flex-wrap gap-2">
+                    {
+                        socialLinks.map((link) => (
+                            <Button
+                                href={link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                variant="soft"
+                                color="primary"
+                                size="sm"
+                                square
+                                ariaLabel={link.name}
+                                class="transition-transform duration-200 ease-spring hover:-translate-y-0.5 active:scale-95"
+                            >
+                                <Icon name={link.icon} class="h-5 w-5" />
+                            </Button>
+                        ))
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</Section>
