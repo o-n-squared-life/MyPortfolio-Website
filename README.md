@@ -1,75 +1,82 @@
-# Portfolio Website | Ababil Mustaqim
-
-A modern, responsive portfolio website built with [Astro](https://astro.build) to showcase my projects, skills, and experience as a Backend Developer from Bandung, Indonesia.
-
+<!-- prettier-ignore -->
 <div align="center">
-  <img src="https://img.shields.io/badge/Astro-5-BC52EE?style=for-the-badge&logo=astro&logoColor=white" alt="Astro 5" />
-  <img src="https://img.shields.io/badge/TailwindCSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
+
+<img src="public/favicon.svg" alt="" width="64" height="64" align="center" />
+
+# MyPortfolio-Website
+
+Personal portfolio of Ababil Mustaqim, a backend developer from Bandung, Indonesia.
+
+[![Astro 5](https://img.shields.io/badge/Astro-5-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build)
+[![Tailwind CSS 4](https://img.shields.io/badge/TailwindCSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
+
+[Live site](https://ababil.is-not-a.dev)
+
 </div>
 
-![Portfolio Screenshot](screenshots/astro/home-desktop-light.png)
+A responsive portfolio site built with [Astro](https://astro.build). It shows projects with dedicated detail pages, technical skills, work history, education, and certifications. Content lives in typed JSON collections, so updating the site means editing JSON.
 
 > [!NOTE]
-> This site was originally built with [Nuxt 3](https://nuxt.com) (see the [old repository](https://github.com/zuckdorsey/MyPortfolio-Website)). It has been fully rewritten in Astro while keeping feature and visual parity with the Nuxt original.
+> This site was originally built with [Nuxt 3](https://nuxt.com) (see the [old repository](https://github.com/zuckdorsey/MyPortfolio-Website)). It has been rewritten in Astro while keeping feature and visual parity with the original.
 
-## 🚀 Live Demo
+## Features
 
-Visit the live portfolio at: [https://ababil.is-not-a.dev](https://ababil.is-not-a.dev)
+- Responsive layout for mobile, tablet, and desktop
+- Light and dark themes with a toggle
+- Project showcase with detail pages, tech stack tags, and live/source links
+- Project detail pages render the upstream repository README (fetched at build time, sanitized) or fall back to local content
+- Spotify "now playing" widget backed by a serverless endpoint
+- Coding stats: last-30-days WakaTime totals and per-language breakdown, fetched at build time with an on-disk cache
+- Skills, experience, education, and certifications sections
+- SEO: meta tags, Open Graph, JSON-LD structured data, sitemap, `robots.txt`
+- JSON-driven content in Astro content collections with Zod schemas
 
-## ✨ Features
+## Why Astro instead of Nuxt?
 
-- **Responsive Design** - Optimized for mobile, tablet, and desktop
-- **Dark Mode** - Toggle between light and dark themes
-- **Project Showcase** - Project portfolio with dedicated detail pages and tech stack tags
-- **Spotify Integration** - Real-time "now playing" widget via a serverless endpoint
-- **Coding Stats** - Live WakaTime stats and GitHub contribution activity
-- **Skills & Experience** - Organized display of technical skills, work history, education, and certifications
-- **SEO Optimized** - Meta tags, JSON-LD structured data, and sitemap
-- **JSON-Driven Content** - Typed Astro content collections for easy updates
+Most pages are static. The original Nuxt 3 site worked, but it shipped a Vue/Nitro runtime for content that never changes between builds. The rewrite uses Astro's static output with islands only where interactivity is needed:
 
-## 🔨 Why the Rewrite from Nuxt?
+- Zero JavaScript by default; small client scripts only for the theme toggle, Spotify widget, confetti, and settings
+- One serverless endpoint left: `GET /api/now-playing`. WakaTime and GitHub data moved from runtime API routes to build-time pipelines (`src/lib/wakatime.ts`, `src/lib/github.ts`)
+- Tailwind CSS 4 and hand-written components replace the Nuxt UI library; fewer dependencies
+- Same look and feel; visual parity was a hard requirement. `scripts/parity/` contains a Playwright screenshot/style comparison harness
 
-The original Nuxt 3 site worked well, but most of its pages were static content. Moving to Astro brings:
+## Tech stack
 
-- **Simpler architecture** - No Vue/Nitro runtime for pages that never needed it; the site is statically rendered, with only two small serverless endpoints left (`now-playing` and stats)
-- **Faster builds and loads** - Zero-JS HTML by default, with islands only where interactivity is needed
-- **Less dependencies** - Tailwind and hand-written components replace the Nuxt UI library
-- **Same look and feel** - Visual and feature parity was a hard requirement, not a nice-to-have
+- [Astro 5](https://astro.build/): static site generator with islands architecture
+- [Tailwind CSS 4](https://tailwindcss.com/): utility-first CSS via `@tailwindcss/vite`
+- [TypeScript](https://www.typescriptlang.org/): including typed content schemas (`src/schemas.ts`, Zod)
+- [Astro content collections](https://docs.astro.build/en/guides/content-collections/): typed JSON data (`src/content.config.ts`)
+- [astro-icon](https://github.com/natemoo-re/astro-icon): Tabler, Devicon, Simple Icons, Skill Icons, Logos, Material Icon Theme, Font Awesome brands
+- [@astrojs/sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/): sitemap generation
+- [@astrojs/vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/): Vercel adapter for the runtime endpoint
+- Build-time extras: `marked` + `isomorphic-dompurify` for sanitized README rendering, `js-confetti`
 
-## 🛠️ Tech Stack
-
-- **[Astro 5](https://astro.build/)** - Static site generator with islands architecture
-- **[Tailwind CSS 4](https://tailwindcss.com/)** - Utility-first CSS framework
-- **[TypeScript](https://www.typescriptlang.org/)** - Typed JavaScript, including content schemas
-- **[Astro Content Collections](https://docs.astro.build/en/guides/content-collections/)** - Typed JSON-driven content
-- **[astro-icon](https://github.com/natemoo-re/astro-icon)** - Icon sets (Tabler, Devicon, Simple Icons, and more)
-- **[@astrojs/vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/)** - Vercel adapter for the runtime endpoints
-
-## 📦 Project Structure
+## Project structure
 
 ```
-├── public/              # Static files (favicon, manifest, robots.txt)
-├── scripts/             # Build and utility scripts
-├── screenshots/         # Page screenshots (Astro + legacy Nuxt)
-└── src/
-    ├── components/      # Astro components (About, Skills, Projects, ...)
-    ├── content/         # JSON content (projects, skills, experiences, ...)
-    ├── data/            # Cached live data (WakaTime, GitHub)
-    ├── layouts/         # Page layouts
-    ├── lib/             # Helpers (github, wakatime, stats, seo, jsonld)
-    ├── pages/           # Routes and API endpoints
-    ├── schemas.ts       # Zod-style schemas for content collections
-    └── styles/          # Global styles
+public/                 Static assets (favicon, manifest, robots.txt, og-image)
+scripts/parity/         Visual parity harness (Playwright screenshots, error sweep)
+src/
+  components/           Astro components (About, Skills, Projects, CodingStats, NowPlaying, ...)
+  content/              JSON content: projects, skills, experiences, education, certifications
+  data/                 Build-fetched caches (WakaTime, GitHub, READMEs); generated, git-ignored
+  layouts/              BaseLayout.astro
+  lib/                  Helpers: github, wakatime, readme, stats, seo, jsonld
+  pages/                Routes: index, projects/[slug], resume, privacy, closed, 404 + api/now-playing
+  styles/               global.css
+  content.config.ts     Content collection definitions
+  schemas.ts            Zod schemas for the five collections
+astro.config.mjs        Astro config, env schema, integrations, site URL
 ```
 
-## 🚀 Getting Started
+## Getting started
 
 ### Prerequisites
 
 - Node.js 22.x
-- Bun (or npm) package manager
+- Bun (recommended; npm also works). `bun.lock` is the committed lockfile
 
 ### Setup
 
@@ -80,27 +87,51 @@ The original Nuxt 3 site worked well, but most of its pages were static content.
     cd MyPortfolio-Website-astro
     ```
 
-2. Create a `.env` file in the project root (all variables are optional; the site degrades gracefully without them):
+2. Install dependencies:
+
+    ```bash
+    bun install
+    ```
+
+3. Optional: create a `.env` file in the project root. Every variable is optional; the site builds and runs without any of them (see [Environment variables](#environment-variables)):
 
     ```env
-    WAKATIME_API_KEY=your_wakatime_api_key
+    WAKATIME_OAUTH_TOKEN=your_wakatime_oauth_token
     SPOTIFY_CLIENT_ID=your_spotify_client_id
     SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
     SPOTIFY_REFRESH_TOKEN=your_spotify_refresh_token
+    GITHUB_TOKEN=your_github_token
     ```
 
-3. Run the development server:
+    `.env` and `.env.local` are git-ignored.
+
+4. Start the dev server:
 
     ```bash
     bun run dev
     ```
 
-Open [http://localhost:4321](http://localhost:4321) in your browser.
+    Open [http://localhost:4321](http://localhost:4321).
 
 ### Build
 
 ```bash
-bun run build     # production build
-bun run preview   # preview the production build locally
+bun run build     # production build to dist/
+bun run preview   # serve the production build locally
 ```
 
+> [!TIP]
+> WakaTime and GitHub data are fetched at build time and cached under `src/data/`; failures fall back to the stale cache or render empty, never fail the build. Re-run the build to refresh.
+
+## Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `WAKATIME_API_KEY` | No | WakaTime API key, tried as a fallback after `WAKATIME_OAUTH_TOKEN`. Note: WakaTime's stats endpoint rejects write-only plugin keys (`waka_...`) with HTTP 403. |
+| `WAKATIME_OAUTH_TOKEN` | No | WakaTime personal OAuth token (`waka_tok_...` from [wakatime.com/oauth](https://wakatime.com/oauth)) for last-30-days stats; tried first. |
+| `SPOTIFY_CLIENT_ID` | No | Spotify app client ID for the now-playing widget. |
+| `SPOTIFY_CLIENT_SECRET` | No | Spotify app client secret. |
+| `SPOTIFY_REFRESH_TOKEN` | No | Spotify refresh token with the `user-read-currently-playing` scope. |
+| `GITHUB_TOKEN` | No | GitHub token for the contributions GraphQL query and README fetching on project pages. |
+
+Without Spotify credentials, `/api/now-playing` returns `{ "isPlaying": false, "error": "Spotify credentials not configured" }`. Without WakaTime credentials, the coding-stats section renders zeros. Variables are declared in `astro.config.mjs` (`astro/env` schema) or read via `process.env`.

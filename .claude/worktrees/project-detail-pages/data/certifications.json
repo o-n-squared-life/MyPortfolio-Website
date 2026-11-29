@@ -1,0 +1,62 @@
+[
+  {
+    "id": 6,
+    "title": "Rest API (Intermediate) Certificate",
+    "website": "https://www.hackerrank.com/certificates/a37fe25e4404",
+    "date": "February 2024",
+    "icon": "tabler:brand-hackerrank",
+    "badge_alt": "Rest API (Intermediate) Certificate",
+    "description": "Completed a certification program focused on building and consuming RESTful APIs using modern best practices, covering key concepts such as HTTP methods, status codes, authentication, and API design principles.",
+    "skills": "RESTful architecture principles | HTTP methods and status codes | CRUD operations | Authentication and authorization (JWT, API keys) | API documentation and testing (Swagger, Postman)"
+  },
+  {
+    "id": 5,
+    "title": "Java (Basic) Certificate",
+    "website": "https://www.hackerrank.com/certificates/c27be6634bf8",
+    "date": "February 2024",
+    "icon": "tabler:brand-hackerrank",
+    "badge_alt": "Java (Basic) Certificate",
+    "description": "Completed a foundational certification assessing core Java programming skills, focusing on object-oriented principles, basic syntax, and problem-solving techniques using standard Java libraries.",
+    "skills": "Java syntax and data types | Control flow (if/else, loops) | Object-oriented programming (classes, objects, inheritance) | Exception handling | Standard library usage (java.util)"
+  },
+  {
+    "id": 4,
+    "title": "JavaScript for Beginners: The Complete Guide",
+    "website": "https://www.udemy.com/certificate/UC-97d39ed1-959c-4792-a7d4-780802bba25a/",
+    "date": "October 2021",
+    "icon": "logos:udemy",
+    "badge_alt": "JavaScript for Beginners",
+    "description": "Completed a comprehensive course covering JavaScript from fundamental concepts to advanced techniques, including modern ES6+ features, asynchronous programming, and best practices for writing efficient and maintainable code.",
+    "skills": "Core syntax and ES6+ features | Asynchronous programming (promises, async/await) | DOM manipulation | Functions and scope | Arrays, objects, and modules | Error handling and debugging"
+  },
+  {
+    "id": 3,
+    "title": "HTML5 - From Basics to Advanced",
+    "website": "https://www.udemy.com/certificate/UC-e6c08c9a-09ab-465d-94b3-f27235b1238a/",
+    "date": "October 2021",
+    "icon": "logos:udemy",
+    "badge_alt": "HTML5 - From Basics to Advanced",
+    "description": "Completed a comprehensive course covering HTML from basic structure to advanced elements and semantic markup, with a focus on building accessible, responsive, and SEO-friendly web pages.",
+    "skills": "HTML document structure | Text formatting and links | Forms and input elements | Tables and lists | Semantic HTML5 elements | Media embedding (audio, video, iframe) | Accessibility best practices | SEO-friendly markup | Responsive design principles"
+  },
+  {
+    "id": 2,
+    "title": "Python Django - The Practical Guide",
+    "website": "https://www.udemy.com/certificate/UC-90f62b53-20cf-4dea-b54c-b98756133f99/",
+    "date": "May 2025",
+    "icon": "logos:udemy",
+    "badge_alt": "Python Django - The Practical Guide",
+    "description": "Completed a comprehensive course covering Django web framework from basics to advanced usage, with a focus on building dynamic, secure, and scalable web applications using Python.",
+    "skills": "Django project and app structure | URL routing and views | Templates and template inheritance | Models and ORM | Admin interface customization | User authentication and authorization | Forms and form validation | Class-based and function-based views | RESTful APIs with Django REST Framework | Deployment best practices"
+  },
+  {
+    "id": 1,
+    "title": "Web Developer Bootcamp with Flask and Python",
+    "website": "https://www.udemy.com/certificate/UC-54d1cb1e-8802-4949-8526-991d070ed98e/",
+    "date": "June 2025",
+    "icon": "logos:udemy",
+    "badge_alt": "Web Developer Bootcamp with Flask and Python",
+    "description": "Completed an in-depth web development course focused on building modern web applications using Python and the Flask framework. The course covered core backend development skills, integrating HTML/CSS/JavaScript with Flask, working with databases, and deploying full-stack applications.",
+    "skills": "Flask application structure | Routing and request handling | Jinja2 templating engine | Form handling and WTForms | SQLAlchemy and database integration | User authentication and sessions | RESTful API creation with Flask | Error handling and blueprints | Frontend integration (Bootstrap, JavaScript) | Deployment with Heroku"
+  }
+]
